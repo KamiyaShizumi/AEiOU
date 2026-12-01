@@ -12,4 +12,4 @@
 
 实像素预览包含 16、24、32、48、64、128、256 px。建议以 100% 查看。16 px 下，A01 的环形、B01 的亮色眼睛和插头、C03 的屏幕轮廓仍清楚。B02 的表情、C01 的接口和灯会变成较少的像素，定稿时可优先检查这些细节。原图的透明度和 SHA-256 均有记录。
 
-本项目尚无单独发放的品牌资源。本轮按 `SPEC.md` 1.1 第 9.6 节执行，参考共同美术规范 4.2.0 的资源检验方法及 Apple HIG 的轮廓和小尺寸可辨识规则。正式 ICO、尺寸优化、许可和分发检查待用户选定后处理。 [Apple HIG App icons](https://developer.apple.com/design/human-interface-guidelines/app-icons)
+本项目尚无单独发放的品牌资源。本轮按 `SPEC.md` 1.1 第 9.6 节执行，参考共同美术规范 4.2.0 的资源检验方法及 Apple HIG 的轮廓和小尺寸可辨识规则。用户已选定 A01。 [正式 PNG 与 ICO](../README.md) / [Apple HIG App icons](https://developer.apple.com/design/human-interface-guidelines/app-icons)

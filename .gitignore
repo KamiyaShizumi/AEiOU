@@ -3,6 +3,9 @@
 /artifacts/
 /build/
 /dist/
+/frontend/dist/
+node_modules/
+*.tsbuildinfo
 /data/
 /resources/fonts/
 /backups/

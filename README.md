@@ -11,6 +11,7 @@ AEiOU 是采用 GPL-3.0-or-later 的开源 iOS 和 iPadOS 设备管理桌面应�
 | [INST.md](INST.md) | Phase 0 启动指令、职责分工和当前授权范围 |
 | [SPEC.md](SPEC.md) | 产品与工程规范、平台要求、安全要求和验收标准 |
 | [AGENTS.md](AGENTS.md) | 在本目录继续工作的协作入口 |
+| [Antigravity 前端交接](docs/ANTIGRAVITY.md) | 已验证的离线模拟开发入口、契约及图标 |
 
 ## 当前状态
 
@@ -46,4 +47,4 @@ python -B -m unittest discover -s tests -v
 
 开发者为 KamiyaShizumi。AEiOU 以 GNU 通用公共许可证第 3 版或任何后续版本授权。 [开发者主页](https://github.com/KamiyaShizumi) / [许可证全文](LICENSE)
 
-[共享交接](docs/HANDOFF.md) / [上游审计](research/UPSTREAMS.md) / [构建与安装研究](docs/BUILD.md) / [图标候选](art/icons/phase-0/README.md)
+[共享交接](docs/HANDOFF.md) / [上游审计](research/UPSTREAMS.md) / [构建与安装研究](docs/BUILD.md) / [正式图标](art/icons/README.md)

@@ -1,5 +1,16 @@
 # AEiOU Phase 0 原型接口
 
+## 前端接口 0.2.0
+
+[TypeScript 契约](../shared/frontend/contract.ts) 用于前端，包含设备、诊断、备份任务和类型化错误。[模拟接入和测试](ANTIGRAVITY.md) 提供可运行入口，保留下文的 CLI 原型格式。
+
+- `getSnapshot()` 返回只读快照。订阅回调通知数据已变更，调用方重新读取快照并在卸载时退订。设备 ID 和任务 ID 按不透明字符串使用。
+- `startBackup` 返回是否受理和对应任务，最终结果以快照中的任务状态为准。只有 `completed` 表示验证后的成功。`canCancel` 表示当前能否提交取消请求。
+- `totalBytes: null` 表示总量未知。诊断的 `unavailable` 值为 `null`，`stale` 为保留的上次读数。`available` 的 `0` 是有效测量值。USB 端口输出、设备输入、PD 协商上限及电池净功率独立呈现。
+- `source: "simulated"` 表示本地开发数据。`source: "native"` 保留给正式适配器。命令失败以 `BackendErrorCode` 返回，文案由界面按语言呈现。
+
+## CLI 原型 0.1.0
+
 契约版本为 `0.1.0`。CLI 成功时在标准输出返回一个 JSON 对象，包含 `product`（固定为 `AEiOU`）、`contract_version` 和 `source`。数据结构在 [contract.py](../src/aeiou/contract.py) 定义。
 
 | 命令 | `source` | 结果 |
