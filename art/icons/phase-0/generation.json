@@ -1,0 +1,207 @@
+{
+  "product": "AEiOU",
+  "status": "unapproved_candidates",
+  "image_generation": "OpenAI built-in ImageGen, one request per candidate",
+  "transparent_background": true,
+  "candidate_count": 9,
+  "candidates": [
+    {
+      "id": "A01",
+      "prompt": "Create exactly one standalone square 1024x1024 Windows application icon candidate for an original device-management and local backup utility. Transparent outer canvas with a 12% clean margin; centered shape, strongly defined edges and legible simple forms at 16 pixels. 2000–2010 Aqua-era dimensional rendering, restrained glare, polished tactile materials. No text, letters, tile background, extra icons, watermarks, Apple/Microsoft marks, recognizable Apple product replicas, or existing mascot imagery. A smooth solid turquoise glass loop built as two overlapping thick lobes, clasped around one dark-cobalt data capsule in the center. Optical refraction, two crisp white highlights, saturated but readable values. Silhouette: broad ring, no cable or screen.",
+      "tool_output": "exec-f9badc5b-b74c-440c-871f-754414b49b8b.png",
+      "saved_at_utc": "2026-12-01T07:10:51+00:00",
+      "path": "originals/A01.png",
+      "sha256": "5bdf0792067290f940df4566ffa8cc53eb398ccb978c2a48e021d96b69383392",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "alpha_bounds": [
+        96,
+        118,
+        1158,
+        1167
+      ]
+    },
+    {
+      "id": "A02",
+      "prompt": "Create exactly one standalone square 1024x1024 Windows application icon candidate for an original device-management and local backup utility. Transparent outer canvas with a 12% clean margin; centered shape, strongly defined edges and legible simple forms at 16 pixels. 2000–2010 Aqua-era dimensional rendering, restrained glare, polished tactile materials. No text, letters, tile background, extra icons, watermarks, Apple/Microsoft marks, recognizable Apple product replicas, or existing mascot imagery. Two thick aqua glass blocks at a slight offset, dovetailed together with a clearly visible wide bright junction suggesting data transfer. Front three-quarter view, crisp bevel and deep cerulean internal shadows. Stable stepped silhouette, no arrows.",
+      "tool_output": "exec-29d9481c-1554-45c0-a397-2873174bffe7.png",
+      "saved_at_utc": "2026-12-01T07:12:01+00:00",
+      "path": "originals/A02.png",
+      "sha256": "f068c5beba3f61243a86c0c91f2314a2e6637c6f7bddb5d3e17f3d43af09b3f9",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "alpha_bounds": [
+        94,
+        119,
+        1161,
+        1149
+      ]
+    },
+    {
+      "id": "A03",
+      "prompt": "Create exactly one standalone square 1024x1024 Windows application icon candidate for an original device-management and local backup utility. Transparent outer canvas with a 12% clean margin; centered shape, strongly defined edges and legible simple forms at 16 pixels. 2000–2010 Aqua-era dimensional rendering, restrained glare, polished tactile materials. No text, letters, tile background, extra icons, watermarks, Apple/Microsoft marks, recognizable Apple product replicas, or existing mascot imagery. A clear teal glass arch enclosing a solid blue backup cylinder with a thin luminous cap. Three big forms maximum, rounded glass base, sea-green refraction and a readable arch silhouette.",
+      "tool_output": "exec-1ecc12f2-78af-4e84-a148-a5464f4a41bb.png",
+      "saved_at_utc": "2026-12-01T07:15:35+00:00",
+      "path": "originals/A03.png",
+      "sha256": "fdf6016105c8eaa99b4819dbfa2cafaa06db8627b54e1d543596fe459c507604",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "alpha_bounds": [
+        134,
+        152,
+        1114,
+        1089
+      ]
+    },
+    {
+      "id": "B01",
+      "prompt": "Create exactly one standalone square 1024x1024 Windows application icon candidate for an original device-management and local backup utility. Transparent outer canvas with a 12% clean margin; centered shape, strongly defined edges and legible simple forms at 16 pixels. 2000–2010 Aqua-era dimensional rendering, restrained glare, polished tactile materials. No text, letters, tile background, extra icons, watermarks, Apple/Microsoft marks, recognizable Apple product replicas, or existing mascot imagery. An original personified USB connector with a rounded blue-metal body, single dark oval display with two cyan rectangular status lights forming a warm expression, plug pedestal and short curved teal cord as a tail. Bold compact silhouette, approachable early desktop assistant, no limbs or thin coils.",
+      "tool_output": "exec-b108eae2-8707-49a7-acfc-5d327414d1b8.png",
+      "saved_at_utc": "2026-12-01T07:11:24+00:00",
+      "path": "originals/B01.png",
+      "sha256": "757aeebbc291d387bcb7661f1bfbd0360683e38ab26531830d09e282a5f4acd5",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "alpha_bounds": [
+        143,
+        96,
+        1144,
+        1159
+      ]
+    },
+    {
+      "id": "B02",
+      "prompt": "Create exactly one standalone square 1024x1024 Windows application icon candidate for an original device-management and local backup utility. Transparent outer canvas with a 12% clean margin; centered shape, strongly defined edges and legible simple forms at 16 pixels. 2000–2010 Aqua-era dimensional rendering, restrained glare, polished tactile materials. No text, letters, tile background, extra icons, watermarks, Apple/Microsoft marks, recognizable Apple product replicas, or existing mascot imagery. An original pocket-sized data-vault mascot, rounded tiny silver safe with a big clear blueberry viewport and a single small energetic curved eyebrow integrated in the bevel. Two chunky feet and a soft green indicator. Friendly restrained expression, no thin limbs, no existing mascot anatomy.",
+      "tool_output": "exec-89f0dda2-b291-490d-994b-f0b33a5fcf68.png",
+      "saved_at_utc": "2026-12-01T07:17:27+00:00",
+      "path": "originals/B02.png",
+      "sha256": "9e5693f2f4effbce1ab0ccc9407883709d583db028e4670d9157bb4f5fb2641d",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "alpha_bounds": [
+        148,
+        134,
+        1074,
+        1156
+      ]
+    },
+    {
+      "id": "B03",
+      "prompt": "Create exactly one standalone square 1024x1024 Windows application icon candidate for an original device-management and local backup utility. Transparent outer canvas with a 12% clean margin; centered shape, strongly defined edges and legible simple forms at 16 pixels. 2000–2010 Aqua-era dimensional rendering, restrained glare, polished tactile materials. No text, letters, tile background, extra icons, watermarks, Apple/Microsoft marks, recognizable Apple product replicas, or existing mascot imagery. An original friendly little handheld terminal helper with a squat rounded graphite body, a bright lime circular status eye and a thick orange base that doubles as its docking pad. Head tilted slightly, expressive tilt rather than a cartoon smile, compact diagonal silhouette.",
+      "tool_output": "exec-13371cc5-5e0b-426a-9aa1-32baeae7f7ed.png",
+      "saved_at_utc": "2026-12-01T07:12:55+00:00",
+      "path": "originals/B03.png",
+      "sha256": "749227599a618b30df118f6d7350b76b1cd7e918a40ef14c0c896e6cf32d926a",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "alpha_bounds": [
+        191,
+        111,
+        1063,
+        1156
+      ]
+    },
+    {
+      "id": "C01",
+      "prompt": "Create exactly one standalone square 1024x1024 Windows application icon candidate for an original device-management and local backup utility. Transparent outer canvas with a 12% clean margin; centered shape, strongly defined edges and legible simple forms at 16 pixels. 2000–2010 Aqua-era dimensional rendering, restrained glare, polished tactile materials. No text, letters, tile background, extra icons, watermarks, Apple/Microsoft marks, recognizable Apple product replicas, or existing mascot imagery. An angled silver retro desktop peripheral and a thick blue connector seated in its front face. Brushed metal, rubberized blue insert, one bright green status LED. Clear chunky industrial silhouette, mid-2000s hardware utility illustration.",
+      "tool_output": "exec-ff724029-dd6b-479f-890e-da2a0bd9e1b0.png",
+      "saved_at_utc": "2026-12-01T07:16:31+00:00",
+      "path": "originals/C01.png",
+      "sha256": "6e03ef4273bea1d0081c82f5fec27e7c3e00e988561123c3555fc74770e46987",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "alpha_bounds": [
+        56,
+        199,
+        1178,
+        1138
+      ]
+    },
+    {
+      "id": "C02",
+      "prompt": "Create exactly one standalone square 1024x1024 Windows application icon candidate for an original device-management and local backup utility. Transparent outer canvas with a 12% clean margin; centered shape, strongly defined edges and legible simple forms at 16 pixels. 2000–2010 Aqua-era dimensional rendering, restrained glare, polished tactile materials. No text, letters, tile background, extra icons, watermarks, Apple/Microsoft marks, recognizable Apple product replicas, or existing mascot imagery. A handsome retro storage drive with stacked silver platters represented by two broad separated ridges and a single large beveled cobalt down arrow seated into the top. Slight isometric tilt, crisp edges, cool shadows, original hardware geometry.",
+      "tool_output": "exec-5cfbaf1d-2533-417c-b7b9-17a884b2aed2.png",
+      "saved_at_utc": "2026-12-01T07:14:46+00:00",
+      "path": "originals/C02.png",
+      "sha256": "fc55807f52dcad60a6661eb47cfedba941456a45cd8ce2ef17590a1a2e82748e",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "alpha_bounds": [
+        97,
+        106,
+        1145,
+        1180
+      ]
+    },
+    {
+      "id": "C03",
+      "prompt": "Create exactly one standalone square 1024x1024 Windows application icon candidate for an original device-management and local backup utility. Transparent outer canvas with a 12% clean margin; centered shape, strongly defined edges and legible simple forms at 16 pixels. 2000–2010 Aqua-era dimensional rendering, restrained glare, polished tactile materials. No text, letters, tile background, extra icons, watermarks, Apple/Microsoft marks, recognizable Apple product replicas, or existing mascot imagery. An original small 2000s bench diagnostic meter with a rectangular brushed-aluminum frame and a luminous cobalt screen containing one thick simplified rising waveform. At the base, one compact USB socket with a thick black aperture. Distinct solid upright silhouette, no numerals.",
+      "tool_output": "exec-cda59f0e-9132-43b3-bcbf-9bfec0dc7faa.png",
+      "saved_at_utc": "2026-12-01T07:13:49+00:00",
+      "path": "originals/C03.png",
+      "sha256": "d448b8f307552dabd2d5e7a39da351a77ba0c2125e788eeefee8ec9a0ff88777",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "alpha_bounds": [
+        154,
+        135,
+        1095,
+        1149
+      ]
+    }
+  ]
+}

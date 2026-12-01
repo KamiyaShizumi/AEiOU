@@ -1,0 +1,19 @@
+# AEiOU 构建与安装研究
+
+## Phase 0 可验证构建
+
+`scripts/build_prototype.py` 生成 Windows 本地技术验证用的 Python 归档 `.work/AEiOU.pyz`。归档记录四段版本、UTC ISO 编译周、实际 UTC 时间、Git 提交、构建配置及源文件改动标记。可用 `python -B .work/AEiOU.pyz --version` 核对。
+
+同一项目根目录的原型构建共用 `.work/prototype-builds.sqlite3`。版本从 `0.0.0.001` 开始，第四段满 999 后增加 PATCH 并从 001 开始。数据库串行分配构建号，允许失败留空。归档在暂存位置通过完整性与版本检查后替换旧归档。并发情况下只有更高的成功版本替换当前归档。账本记录各成功构建的元数据和 SHA-256，归档内版本为保留构建的版本下限。将当前账本随本地构建状态保留。
+
+## 正式 Install 和开发 Unpack
+
+Windows 首选在同一个 Tauri 编译产物上验证安装方式与开发解包方式。先评估 NSIS 每用户安装和受控卸载模板。验证正常安装、覆盖升级、卸载重试、无管理员日常运行及卸载选项的中英资源。安装默认目标为 `%LOCALAPPDATA%\Programs\AEiOU`，可由用户选择安全可写的路径。正式安装包采用前三段版本命名，内部元数据与同一编译产物保留完整版本。 [Tauri Windows 安装指南](https://v2.tauri.app/distribute/windows-installer/)
+
+卸载范围由具体安装的受管清单决定。默认移除已安装程序和可重建缓存，保留持久应用数据。清除持久数据需要单独显式选择。无论采用哪种选项，备份、导入导出文件、恢复所需索引与密钥材料、共享 Apple 驱动及系统配对资料均应保留。活动任务、路径越界、reparse point、锁定文件和重试是验收重点。
+
+开发 Unpack 与 Install 使用各自根目录。进一步验证 WebView2 数据目录、已有或离线运行时、失败构建保留上次产物及安装包复用版本。当前没有正式安装器或卸载程序。完整 Windows 构建还需核对 Rust、MSVC 与实际依赖。
+
+## 发布素材
+
+当前原型依赖本地 Python 标准库和 Windows SetupAPI。许可证全文来自 SPDX 许可证列表数据，源码使用 `GPL-3.0-or-later` 标识。正式分发前记录每个实际组件的版本、许可、来源和分发形态，为每个发布二进制准备对应源码以及构建和安装材料。 [SPDX 原文](https://github.com/spdx/license-list-data/blob/main/text/GPL-3.0-or-later.txt)
