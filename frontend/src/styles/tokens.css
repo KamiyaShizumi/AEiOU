@@ -1,0 +1,112 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces: Porcelain & Aqua Glass */
+  --surface-chassis: #ebf0f5;
+  --surface-stage: #f7fafc;
+  --surface-well: #ffffff;
+  --surface-inset: #f0f5fa;
+  --surface-hover: #e4edf6;
+  --surface-selected: #dbeafe;
+  --surface-overlay: rgba(15, 27, 45, 0.38);
+
+  /* Ink */
+  --ink-primary: #0f1b2d;
+  --ink-secondary: #43556b;
+  --ink-muted: #64748b;
+  --ink-inverse: #ffffff;
+
+  /* Borders & Specular */
+  --border-subtle: rgba(15, 27, 45, 0.09);
+  --border-strong: rgba(15, 27, 45, 0.18);
+  --specular-top: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --shadow-card: 0 1px 2px rgba(15, 27, 45, 0.05), 0 4px 12px rgba(15, 27, 45, 0.04);
+  --shadow-popover: 0 10px 30px rgba(15, 27, 45, 0.14), 0 2px 8px rgba(15, 27, 45, 0.08);
+  --shadow-dialog: 0 20px 50px rgba(15, 27, 45, 0.22), 0 4px 14px rgba(15, 27, 45, 0.1);
+
+  /* Brand & Accents (from A01 Glass Ring + Cobalt Core) */
+  --accent-cobalt: #0e56d8;
+  --accent-cobalt-hover: #0a46b5;
+  --accent-aqua: #0699b2;
+  --accent-aqua-soft: rgba(6, 153, 178, 0.12);
+  --accent-cobalt-soft: rgba(14, 86, 216, 0.1);
+  --accent-gradient: linear-gradient(180deg, #1b6ef3 0%, #0e56d8 100%);
+  --accent-aqua-bar: linear-gradient(90deg, #0699b2 0%, #0e56d8 100%);
+
+  /* Semantic */
+  --status-ok: #0d8a5a;
+  --status-ok-bg: rgba(13, 138, 90, 0.11);
+  --status-warn: #b86a0b;
+  --status-warn-bg: rgba(184, 106, 11, 0.12);
+  --status-danger: #c62e3d;
+  --status-danger-bg: rgba(198, 46, 61, 0.11);
+  --status-muted: #64748b;
+  --status-muted-bg: rgba(100, 116, 139, 0.11);
+  --status-sim: #6d4aff;
+  --status-sim-bg: rgba(109, 74, 255, 0.11);
+
+  /* Focus */
+  --focus-ring: 0 0 0 2px var(--surface-well), 0 0 0 4px var(--accent-cobalt);
+
+  /* Typography (100% local/system offline stack) */
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", "Noto Sans SC", "Microsoft YaHei UI", "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Cascadia Mono", "Cascadia Code", "Consolas", "SF Mono", ui-monospace, monospace;
+
+  /* Radii & Spacing */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Surfaces: Anodized Cobalt Slate */
+  --surface-chassis: #0b121e;
+  --surface-stage: #101a2b;
+  --surface-well: #162338;
+  --surface-inset: #0e1828;
+  --surface-hover: #1d2e47;
+  --surface-selected: rgba(59, 130, 246, 0.22);
+  --surface-overlay: rgba(4, 8, 15, 0.68);
+
+  /* Ink */
+  --ink-primary: #edf4fc;
+  --ink-secondary: #aec0d6;
+  --ink-muted: #93a8c2;
+  --ink-inverse: #09111d;
+
+  /* Borders & Specular */
+  --border-subtle: rgba(237, 244, 252, 0.09);
+  --border-strong: rgba(237, 244, 252, 0.18);
+  --specular-top: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.2);
+  --shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.48), 0 2px 8px rgba(0, 0, 0, 0.32);
+  --shadow-dialog: 0 24px 56px rgba(0, 0, 0, 0.62), 0 4px 16px rgba(0, 0, 0, 0.4);
+
+  /* Brand & Accents */
+  --accent-cobalt: #3b82f6;
+  --accent-cobalt-hover: #2563eb;
+  --accent-aqua: #22d3ee;
+  --accent-aqua-soft: rgba(34, 211, 238, 0.14);
+  --accent-cobalt-soft: rgba(59, 130, 246, 0.16);
+  --accent-gradient: linear-gradient(180deg, #4b8ff8 0%, #2563eb 100%);
+  --accent-aqua-bar: linear-gradient(90deg, #22d3ee 0%, #3b82f6 100%);
+
+  /* Semantic */
+  --status-ok: #34d399;
+  --status-ok-bg: rgba(52, 211, 153, 0.14);
+  --status-warn: #fbbf24;
+  --status-warn-bg: rgba(251, 191, 36, 0.14);
+  --status-danger: #f87171;
+  --status-danger-bg: rgba(248, 113, 113, 0.15);
+  --status-muted: #94a3b8;
+  --status-muted-bg: rgba(148, 163, 184, 0.14);
+  --status-sim: #a78bfa;
+  --status-sim-bg: rgba(167, 139, 250, 0.15);
+
+  --focus-ring: 0 0 0 2px var(--surface-well), 0 0 0 4px var(--accent-aqua);
+}
