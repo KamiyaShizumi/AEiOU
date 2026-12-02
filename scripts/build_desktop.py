@@ -52,18 +52,18 @@ def windows_executable_version(executable: Path) -> tuple[int, int, int, int]:
 def build_environment() -> tuple[Path, dict[str, str]]:
     env = os.environ.copy()
     local_cargo = WORK / "toolchains" / "cargo"
-    cargo = local_cargo / "bin" / "cargo.exe"
-    if not cargo.is_file():
-        installed = shutil.which("cargo.exe")
-        if installed is None:
-            raise SystemExit("Rust/Cargo x64 MSVC is required for the Windows desktop build.")
+    installed = shutil.which("cargo.exe", path=env["PATH"])
+    if installed is not None:
         cargo = Path(installed)
     else:
+        cargo = local_cargo / "bin" / "cargo.exe"
+        if not cargo.is_file():
+            raise SystemExit("Activate the shared Windows x64 MSVC Rust toolchain. See docs/BUILD.md.")
         env["RUSTC"] = os.fspath(cargo.with_name("rustc.exe"))
         env["PATH"] = os.fspath(cargo.parent) + os.pathsep + env["PATH"]
-    env["CARGO_HOME"] = os.fspath(local_cargo)
+    env.setdefault("CARGO_HOME", os.fspath(local_cargo))
+    env.setdefault("RUSTUP_AUTO_INSTALL", "0")
     env["CARGO_TARGET_DIR"] = os.fspath(WORK / "desktop-cargo-target")
-    env["npm_config_cache"] = os.fspath(WORK / "npm-cache")
     env["npm_config_update_notifier"] = "false"
     return cargo, env
 

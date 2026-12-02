@@ -6,7 +6,7 @@
 - 首轮修复标准开发入口的 StrictMode 会话释放、步进切换保留任务、备份进度文案和剪贴板错误反馈。保留 Antigravity 的首轮页面和 A01。
 - Tauri 桌面入口使用本地 IPC 读取 Apple 移动设备服务及便携数据目录。设备连接和备份等待对应的原生实现与验收。浏览器模式可继续验证现有设备和备份流程。
 - Windows 10 22H2 x64 主机完成 WebView2 加载和 IPC 往返。前端类型检查、10 项界面与桥接测试、7 项模拟契约测试及 14 项 Python 原型测试通过。设备协议、真机备份和正式安装器仍待对应阶段验收。
-- 开发版本通过 [Windows 构建入口](BUILD.md) 迭代，成功产物保存到 `.work/AEiOU-Unpack-x64/`。Rust 工具链限 AEiOU 项目使用。
+- 开发版本通过 [Windows 构建入口](BUILD.md) 迭代，成功产物保存到 `.work/AEiOU-Unpack-x64/`。Windows MSVC 编译器通过 Rustup 与 iTunes Upload Helper 共用。离线依赖仍采用 AEiOU 的原缓存和源配置。[Windows 构建入口](BUILD.md)
 
 ## Antigravity 正式前端基线（2026-12-01）
 

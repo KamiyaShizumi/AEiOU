@@ -6,7 +6,9 @@
 python -B -m scripts.build_desktop
 ```
 
-在项目根目录的 Windows 桌面会话运行。需要 Windows x64、Node 24 和已按 `frontend/package-lock.json` 准备的依赖、Rust x64 MSVC、Visual Studio C++ Build Tools 和 WebView2 Runtime。该命令优先查找项目自己的 `.work/toolchains/cargo/bin/cargo.exe`。已在项目私有目录准备并核对官方 Rust 1.100.1 的 rustc、Cargo 和标准库。
+在项目根目录的 Windows 桌面会话运行。需要 Windows x64、Node 24 和已按 `frontend/package-lock.json` 准备的依赖、Rust x64 MSVC、Visual Studio C++ Build Tools 和 WebView2 Runtime。本机通过用户 PATH 使用 Rustup 的共享版本 shared-msvc-1.100.1，内容为官方 Rust 1.100.1 x64 MSVC。新设备用 Rustup 准备同目标的版本，从 Visual Studio 开发命令行核对 cargo -V、rustc -vV 和 Windows SDK，再运行上述构建。
+
+旧项目目录保留离线 Cargo 下载缓存，但编译器改由共享安装提供。npm 使用账户原生下载缓存，node_modules 和 Cargo 输出仍留在项目内，按锁文件验证。运行依赖使用设备的 WebView2。此设备的旧 Cargo 缓存按原项目源地址组织。离线复验可设 CARGO_NET_OFFLINE=true，再运行 python -B .work/crates-https-build.py，让已有的本机辅助脚本为该进程选中原缓存。新设备按锁文件准备依赖。
 
 原生版单独构建前端资源并嵌入 Tauri。它与 Python 技术原型共用本地版本计数器，使用同一个四段版本及 UTC 编译周。构建时把相同版本的四段数值分别写入关于页和 Windows 固定版本资源。通过 WebView2 IPC 冒烟检查后，仅替换开发目录里的对应构建文件。数据和 WebView2 配置位于 EXE 同级的 `data/`。设备通信和备份能力按各自里程碑验证。
 
