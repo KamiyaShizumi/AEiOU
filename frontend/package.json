@@ -7,11 +7,13 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:desktop": "tsc --noEmit && vite build --mode desktop --outDir ../.work/desktop-web --emptyOutDir",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
+    "@tauri-apps/api": "2.13.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },

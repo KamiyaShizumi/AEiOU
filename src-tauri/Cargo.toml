@@ -1,0 +1,24 @@
+[package]
+name = "aeiou"
+version = "0.0.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+
+[build-dependencies]
+tauri-build = "=2.8.0"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+tauri = "=2.13.0"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "=0.61.2", features = [
+  "Win32_Foundation",
+  "Win32_System_Services",
+  "Win32_UI_Shell",
+  "Win32_UI_WindowsAndMessaging",
+] }
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]

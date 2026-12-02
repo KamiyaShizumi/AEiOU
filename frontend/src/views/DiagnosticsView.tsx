@@ -11,6 +11,7 @@ import {
   buildSanitizedDiagnosticsPayload,
   findMeasurement,
   formatMeasurementValue,
+  writeClipboard,
 } from "../backend/format.ts";
 import { CopyIcon } from "../components/Icons.tsx";
 import { Button } from "../components/ui/Button.tsx";
@@ -45,7 +46,7 @@ export function DiagnosticsView({
   onToast,
 }: {
   readonly device?: DeviceSnapshot;
-  readonly onToast: (text: string) => void;
+  readonly onToast: (text: string, tone?: "info" | "danger") => void;
 }) {
   const snapshot = useBackendSnapshot();
   const { t } = useI18n();
@@ -64,23 +65,14 @@ export function DiagnosticsView({
   }, [device, search, statusFilter, t]);
 
   const handleCopyJson = async () => {
-    const payload = buildSanitizedDiagnosticsPayload(snapshot, device);
-    try {
-      await navigator.clipboard?.writeText(payload);
-    } catch {
-      // Ignore clipboard errors in headless jsdom
-    }
-    onToast(t.diagnostics.copiedJson);
+    const copied = await writeClipboard(buildSanitizedDiagnosticsPayload(snapshot, device));
+    onToast(copied ? t.diagnostics.copiedJson : t.app.copyFailed, copied ? "info" : "danger");
   };
 
   const handleCopyRow = async (item: Measurement) => {
     const line = `${item.kind}: ${item.value === null ? "null" : item.value} (${item.status})`;
-    try {
-      await navigator.clipboard?.writeText(line);
-    } catch {
-      // Ignore clipboard errors in headless jsdom
-    }
-    onToast(t.diagnostics.copiedRow);
+    const copied = await writeClipboard(line);
+    onToast(copied ? t.diagnostics.copiedRow : t.app.copyFailed, copied ? "info" : "danger");
   };
 
   if (!device) {

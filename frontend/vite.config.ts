@@ -21,7 +21,7 @@ function getUtcIsoWeek(date: Date): string {
 
 function getGitCommit(): string {
   try {
-    return execFileSync("git", ["-c", "safe.directory=*", "rev-parse", "--short=12", "HEAD"], {
+    return execFileSync("git", ["rev-parse", "--short=12", "HEAD"], {
       cwd: repoRoot,
       encoding: "utf8",
       timeout: 5000,
@@ -38,7 +38,7 @@ interface DependencyRecord {
 }
 
 function readDependencies(): DependencyRecord[] {
-  const pkgNames = ["react", "react-dom", "vite", "@vitejs/plugin-react", "typescript"];
+  const pkgNames = ["react", "react-dom", "vite", "@vitejs/plugin-react", "typescript", "@tauri-apps/api"];
   const rootPkg = JSON.parse(fs.readFileSync(path.join(frontendDir, "package.json"), "utf8")) as {
     dependencies?: Record<string, string>;
     devDependencies?: Record<string, string>;
@@ -66,24 +66,38 @@ function readDependencies(): DependencyRecord[] {
   });
 }
 
-function createBuildInfo() {
+function createBuildInfo(mode: string) {
+  if (mode === "desktop") {
+    const input = process.env.AEIOU_BUILD_INFO;
+    if (!input) throw new Error("Build AEiOU desktop with python -m scripts.build_desktop");
+    const metadata = JSON.parse(input);
+    return {
+      version: metadata.version,
+      utcIsoWeek: metadata.utc_iso_week,
+      builtAtUtc: metadata.built_at_utc,
+      gitCommit: metadata.git_commit,
+      buildTarget: "Windows x64 / Tauri / WebView2",
+      contractVersion: "0.2.0",
+      dependencies: readDependencies(),
+    };
+  }
   const now = new Date();
   return {
-    version: "0.0.0.001",
+    version: "0.0.0.000",
     utcIsoWeek: getUtcIsoWeek(now),
     builtAtUtc: now.toISOString().replace(/\.\d{3}Z$/, "Z"),
     gitCommit: getGitCommit(),
-    buildTarget: "Windows x64 / WebView2 (Tauri-ready React + TypeScript)",
+    buildTarget: "Browser",
     contractVersion: "0.2.0",
     dependencies: readDependencies(),
   };
 }
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   base: "./",
   plugins: [react()],
   define: {
-    __AEIOU_BUILD_INFO__: JSON.stringify(createBuildInfo()),
+    __AEIOU_BUILD_INFO__: JSON.stringify(createBuildInfo(mode)),
   },
   server: {
     host: "127.0.0.1",
@@ -97,4 +111,4 @@ export default defineConfig({
     setupFiles: ["./src/test/setup.ts"],
     globals: false,
   },
-});
+}));

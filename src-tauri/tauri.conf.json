@@ -1,0 +1,30 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "AEiOU",
+  "version": "0.0.0",
+  "identifier": "io.github.kamiyashizumi.aeiou",
+  "build": {
+    "frontendDist": "../.work/desktop-web"
+  },
+  "app": {
+    "windows": [{
+      "label": "main",
+      "title": "AEiOU",
+      "create": false,
+      "width": 1180,
+      "height": 800,
+      "minWidth": 760,
+      "minHeight": 520,
+      "zoomHotkeysEnabled": true
+    }],
+    "security": {
+      "csp": "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' ipc: http://ipc.localhost; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+      "capabilities": ["main"]
+    }
+  },
+  "bundle": {
+    "active": false,
+    "publisher": "KamiyaShizumi",
+    "icon": ["../art/icons/AEiOU.png", "../art/icons/AEiOU.ico"]
+  }
+}

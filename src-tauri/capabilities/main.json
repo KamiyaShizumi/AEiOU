@@ -1,0 +1,10 @@
+{
+  "identifier": "main",
+  "description": "Read AEiOU desktop status and open the developer profile on demand.",
+  "windows": ["main"],
+  "permissions": [
+    "allow-desktop-status",
+    "allow-finish-desktop-smoke",
+    "allow-open-developer-profile"
+  ]
+}

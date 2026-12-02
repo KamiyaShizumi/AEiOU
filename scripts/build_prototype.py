@@ -37,11 +37,13 @@ def archive_version(archive: Path) -> tuple[int, ...]:
     return version_parts(version)
 
 
-def reserve_version(ledger: sqlite3.Connection, archive: Path) -> tuple[int, str]:
+def reserve_version(
+    ledger: sqlite3.Connection, archive: Path, minimum: tuple[int, ...] = (*VERSION_BASE, 0),
+) -> tuple[int, str]:
     with ledger:
         ledger.execute("BEGIN IMMEDIATE")
         latest = ledger.execute("SELECT version FROM builds ORDER BY id DESC LIMIT 1").fetchone()
-        previous = archive_version(archive)
+        previous = max(archive_version(archive), minimum)
         if latest:
             previous = max(previous, version_parts(latest[0]))
         version = next_version(previous)
@@ -55,19 +57,36 @@ def git(*args: str) -> str:
     ).strip()
 
 
-def build_archive(staged: Path, version: str) -> dict:
+def build_metadata(version: str, configuration: str, paths: list[str]) -> dict:
     now = datetime.now(timezone.utc)
     iso_week = now.isocalendar()
-    metadata = {
+    return {
         "version": version,
         "utc_iso_week": f"{iso_week.year}.{iso_week.week:02d}",
         "built_at_utc": now.isoformat(timespec="seconds"),
         "git_commit": git("rev-parse", "HEAD"),
         "source_modified": bool(git(
-            "status", "--porcelain", "--untracked-files=all", "--", "src", "scripts/build_prototype.py"
+            "status", "--porcelain", "--untracked-files=all", "--", *paths
         )),
-        "configuration": "phase-0-python-zipapp",
+        "configuration": configuration,
     }
+
+
+def open_build_ledger(directory: Path) -> sqlite3.Connection:
+    ledger = sqlite3.connect(directory / "prototype-builds.sqlite3", timeout=30)
+    try:
+        ledger.execute(
+            "CREATE TABLE IF NOT EXISTS builds "
+            "(id INTEGER PRIMARY KEY, version TEXT NOT NULL UNIQUE, metadata TEXT, sha256 TEXT)"
+        )
+    except BaseException:
+        ledger.close()
+        raise
+    return ledger
+
+
+def build_archive(staged: Path, version: str) -> dict:
+    metadata = build_metadata(version, "phase-0-python-zipapp", ["src", "scripts/build_prototype.py"])
     create_archive(
         ROOT / "src",
         staged,
@@ -91,11 +110,7 @@ def main() -> None:
     build_directory = ROOT / ".work"
     build_directory.mkdir(exist_ok=True)
     destination = build_directory / "AEiOU.pyz"
-    with closing(sqlite3.connect(build_directory / "prototype-builds.sqlite3", timeout=30)) as ledger:
-        ledger.execute(
-            "CREATE TABLE IF NOT EXISTS builds "
-            "(id INTEGER PRIMARY KEY, version TEXT NOT NULL UNIQUE, metadata TEXT, sha256 TEXT)"
-        )
+    with closing(open_build_ledger(build_directory)) as ledger:
         build_id, version = reserve_version(ledger, destination)
         with NamedTemporaryFile(dir=build_directory, suffix=".pyz", delete=False) as temporary:
             staged = Path(temporary.name)

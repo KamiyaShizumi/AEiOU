@@ -1,5 +1,7 @@
 # AEiOU 首轮前端复验
 
+本页保留 Antigravity 基线的复验结果。Codex 接管后修复了开发入口会话释放和备份分隔符问题。当前验证见 [共享交接](HANDOFF.md)。
+
 2026-12-02，Codex 复验 Antigravity 的首轮前端。复验对象为本地 `main` 的 `ad86a24` 加未跟踪的 `frontend/` 目录及其锁文件，共 34 个前端输入。源码快照摘要按相对路径排序，对每个文件依次写入 UTF-8 路径、一个零字节和文件 SHA-256 原始字节，再计算整体 SHA-256。结果为 `8efaa14e45c7af026fd9fba4a2d455e7dc48fa32dd6fe272efa27b245090160c`。 [Antigravity 首轮交接](HANDOFF.md)
 
 | 检查 | 实际结果 |

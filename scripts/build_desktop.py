@@ -1,0 +1,151 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+from contextlib import closing
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import shutil
+import sqlite3
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+
+from scripts.build_prototype import ROOT, VERSION_BASE, build_metadata, open_build_ledger, reserve_version, version_parts
+
+WORK = ROOT / ".work"
+TARGET = "x86_64-pc-windows-msvc"
+NATIVE = ROOT / "src-tauri"
+UNPACK = WORK / "AEiOU-Unpack-x64"
+
+
+def windows_executable_version(executable: Path) -> tuple[int, int, int, int]:
+    from ctypes import WinDLL, POINTER, byref, c_void_p, cast, create_string_buffer, wintypes
+
+    version_dll = WinDLL("version.dll", winmode=0x800)
+    size_for = version_dll.GetFileVersionInfoSizeW
+    size_for.argtypes = [wintypes.LPCWSTR, POINTER(wintypes.DWORD)]
+    size_for.restype = wintypes.DWORD
+    get_info = version_dll.GetFileVersionInfoW
+    get_info.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, c_void_p]
+    get_info.restype = wintypes.BOOL
+    query = version_dll.VerQueryValueW
+    query.argtypes = [c_void_p, wintypes.LPCWSTR, POINTER(c_void_p), POINTER(wintypes.UINT)]
+    query.restype = wintypes.BOOL
+
+    size = size_for(os.fspath(executable), None)
+    if not size:
+        raise ValueError("AEiOU executable has no Windows version resource.")
+    buffer = create_string_buffer(size)
+    info = c_void_p()
+    length = wintypes.UINT()
+    if not get_info(os.fspath(executable), 0, size, buffer) or not query(
+        buffer, "\\", byref(info), byref(length)
+    ) or length.value < 16:
+        raise ValueError("AEiOU executable has an invalid Windows version resource.")
+    signature, _, version_ms, version_ls = cast(info, POINTER(wintypes.DWORD))[:4]
+    if signature != 0xFEEF04BD:
+        raise ValueError("AEiOU executable has an invalid fixed-version signature.")
+    return version_ms >> 16, version_ms & 0xFFFF, version_ls >> 16, version_ls & 0xFFFF
+
+
+def build_environment() -> tuple[Path, dict[str, str]]:
+    env = os.environ.copy()
+    local_cargo = WORK / "toolchains" / "cargo"
+    cargo = local_cargo / "bin" / "cargo.exe"
+    if not cargo.is_file():
+        installed = shutil.which("cargo.exe")
+        if installed is None:
+            raise SystemExit("Rust/Cargo x64 MSVC is required for the Windows desktop build.")
+        cargo = Path(installed)
+    else:
+        env["RUSTC"] = os.fspath(cargo.with_name("rustc.exe"))
+        env["PATH"] = os.fspath(cargo.parent) + os.pathsep + env["PATH"]
+    env["CARGO_HOME"] = os.fspath(local_cargo)
+    env["CARGO_TARGET_DIR"] = os.fspath(WORK / "desktop-cargo-target")
+    env["npm_config_cache"] = os.fspath(WORK / "npm-cache")
+    env["npm_config_update_notifier"] = "false"
+    return cargo, env
+
+
+def build_and_verify(cargo: Path, env: dict[str, str], metadata: dict, scratch: Path) -> Path:
+    env["AEIOU_BUILD_INFO"] = json.dumps(metadata)
+    release, revision = metadata["version"].rsplit(".", 1)
+    env["TAURI_CONFIG"] = json.dumps({"version": f"{release}+{revision}"})
+    npm = shutil.which("npm.cmd", path=env["PATH"])
+    if npm is None:
+        raise SystemExit("npm is required for the desktop frontend build.")
+    subprocess.run([npm, "run", "build:desktop"], cwd=ROOT / "frontend", env=env, check=True)
+    subprocess.run(
+        [cargo, "build", "--release", "--locked", "--target", TARGET],
+        cwd=NATIVE, env=env, check=True,
+    )
+
+    executable = scratch / "AEiOU.exe"
+    shutil.copyfile(Path(env["CARGO_TARGET_DIR"]) / TARGET / "release" / "aeiou.exe", executable)
+    if windows_executable_version(executable) != version_parts(metadata["version"]):
+        raise ValueError("The version resource does not match the frontend build number.")
+    webview = scratch / "data" / "webview"
+    smoke_log = webview.parent / "desktop-smoke.log"
+    try:
+        subprocess.run([executable, "--smoke-test"], cwd=scratch, check=True, timeout=45)
+    except (subprocess.TimeoutExpired, subprocess.CalledProcessError) as exc:
+        for log in (scratch / "desktop-startup-error.log", smoke_log):
+            if log.is_file():
+                print(log.read_text(encoding="utf-8"), end="", file=sys.stderr)
+        raise SystemExit("AEiOU did not complete its WebView2 IPC smoke test.") from exc
+    expected_commands = ["desktop_status", "finish_desktop_smoke"]
+    trace = smoke_log.read_text(encoding="utf-8").splitlines() if smoke_log.is_file() else []
+    if [entry for entry in trace if entry in expected_commands] != expected_commands:
+        raise SystemExit("AEiOU did not report a complete frontend-to-native IPC round trip.")
+    if not webview.is_dir() or not any(webview.iterdir()):
+        raise SystemExit("AEiOU did not use the expected portable WebView2 directory.")
+    print("Verified AEiOU Windows version, WebView2 IPC, and portable profile.", flush=True)
+    return executable
+
+
+def main() -> None:
+    if sys.platform != "win32":
+        raise SystemExit("This command builds the Windows x64 desktop application.")
+    cargo, env = build_environment()
+    WORK.mkdir(exist_ok=True)
+    if WORK.resolve() != WORK or UNPACK.resolve() != UNPACK:
+        raise SystemExit("Use local AEiOU build directories without filesystem redirects.")
+    UNPACK.mkdir(exist_ok=True)
+    manifest_path = UNPACK / "build.json"
+    with closing(sqlite3.connect(WORK / "desktop-build-lock.sqlite3", timeout=0)) as lock:
+        try:
+            lock.execute("BEGIN EXCLUSIVE")
+        except sqlite3.OperationalError as exc:
+            raise SystemExit("Could not acquire the AEiOU desktop build lock.") from exc
+        minimum = (*VERSION_BASE, 0)
+        previous_exe = UNPACK / "AEiOU.exe"
+        if previous_exe.is_file():
+            minimum = windows_executable_version(previous_exe)
+        with closing(open_build_ledger(WORK)) as ledger:
+            build_id, version = reserve_version(ledger, WORK / "AEiOU.pyz", minimum)
+            metadata = build_metadata(
+                version, f"tauri-desktop-{TARGET}",
+                ["frontend", "shared", "src-tauri", "scripts", "art/icons/AEiOU.ico", "art/icons/AEiOU.png"],
+            )
+            with TemporaryDirectory(dir=WORK, prefix="AEiOU 便携构建 ", ignore_cleanup_errors=True) as target:
+                scratch = Path(target)
+                executable = build_and_verify(cargo, env, metadata, scratch)
+                metadata["sha256"] = sha256(executable.read_bytes()).hexdigest()
+                manifest = scratch / "build.json"
+                manifest.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
+                license_file = scratch / "LICENSE"
+                shutil.copyfile(ROOT / "LICENSE", license_file)
+                license_file.replace(UNPACK / "LICENSE")
+                executable.replace(UNPACK / "AEiOU.exe")
+                manifest.replace(manifest_path)
+                with ledger:
+                    ledger.execute(
+                        "UPDATE builds SET metadata = ?, sha256 = ? WHERE id = ?",
+                        (json.dumps(metadata, sort_keys=True), metadata["sha256"], build_id),
+                    )
+    print(f"AEiOU {version}: {UNPACK / 'AEiOU.exe'}")
+
+
+if __name__ == "__main__":
+    main()

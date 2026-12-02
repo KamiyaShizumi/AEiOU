@@ -4,13 +4,17 @@ import { useState } from "react";
 import aeiouIconUrl from "../../../art/icons/AEiOU.png";
 import gplLicenseText from "../../../LICENSE?raw";
 import { useBackendSnapshot } from "../backend/context.tsx";
-import { buildSanitizedDiagnosticsPayload } from "../backend/format.ts";
+import { openDeveloperProfile, type DesktopState } from "../backend/desktop.ts";
+import { buildSanitizedDiagnosticsPayload, writeClipboard } from "../backend/format.ts";
 import { CopyIcon } from "../components/Icons.tsx";
 import { Button } from "../components/ui/Button.tsx";
 import { Dialog } from "../components/ui/Dialog.tsx";
 import { useI18n } from "../i18n/context.tsx";
 
-export function AboutView({ onToast }: { readonly onToast: (text: string) => void }) {
+export function AboutView({ onToast, desktop }: {
+  readonly onToast: (text: string, tone?: "info" | "danger") => void;
+  readonly desktop?: DesktopState;
+}) {
   const snapshot = useBackendSnapshot();
   const { t } = useI18n();
   const [licenseOpen, setLicenseOpen] = useState(false);
@@ -19,13 +23,8 @@ export function AboutView({ onToast }: { readonly onToast: (text: string) => voi
   const versionDisplay = `${info.version} (${info.utcIsoWeek})`;
 
   const handleCopyDiagnostics = async () => {
-    const payload = buildSanitizedDiagnosticsPayload(snapshot);
-    try {
-      await navigator.clipboard?.writeText(payload);
-    } catch {
-      // Ignore clipboard errors in restricted environments
-    }
-    onToast(t.about.copiedDiagnostics);
+    const copied = await writeClipboard(buildSanitizedDiagnosticsPayload(snapshot));
+    onToast(copied ? t.about.copiedDiagnostics : t.app.copyFailed, copied ? "info" : "danger");
   };
 
   return (
@@ -59,6 +58,10 @@ export function AboutView({ onToast }: { readonly onToast: (text: string) => voi
                   href="https://github.com/KamiyaShizumi"
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={desktop ? event => {
+                    event.preventDefault();
+                    void openDeveloperProfile().catch(() => onToast(t.desktop.openLinkFailed, "danger"));
+                  } : undefined}
                 >
                   KamiyaShizumi
                 </a>
@@ -105,6 +108,12 @@ export function AboutView({ onToast }: { readonly onToast: (text: string) => voi
               {snapshot.source === "simulated" ? t.app.sourceSimulated : t.app.sourceNative}
             </span>
           </div>
+          {desktop?.phase === "ready" && (
+            <div className="spec-item">
+              <span className="spec-label">WebView2 Runtime</span>
+              <span className="spec-value mono">{desktop.info.webviewVersion ?? "—"}</span>
+            </div>
+          )}
           <div className="spec-item" style={{ gridColumn: "1 / -1" }}>
             <span className="spec-label">{t.about.buildFields.buildTarget}</span>
             <span className="spec-value">{info.buildTarget}</span>

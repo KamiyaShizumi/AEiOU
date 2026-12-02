@@ -1,5 +1,7 @@
 # AEiOU 前端交接
 
+本页保留首轮交接和浏览器模拟用法。Codex 已于 2026-12-02 接管正式前端和后端。现行分工和构建进度见 [共享交接](HANDOFF.md)。
+
 此交接支持 Antigravity 使用模拟后端开始 React / TypeScript 前端开发。首批场景为设备概览、信任状态、只读诊断和备份任务。打开 AEiOU 项目根目录后，先读 [AGENTS.md](../AGENTS.md)、[INST.md](../INST.md)、[SPEC.md](../SPEC.md) 以及 [共享交接](HANDOFF.md)。Google 官方文档支持从工作区加载 `AGENTS.md`。 [Antigravity 工作区规则](https://antigravity.google/docs/rules)
 
 ## 开发入口

@@ -10,6 +10,7 @@ import {
   type SimulationController,
 } from "./backend/context.tsx";
 import { findMeasurement } from "./backend/format.ts";
+import type { DesktopState } from "./backend/desktop.ts";
 import {
   BackupIcon,
   BoltIcon,
@@ -36,7 +37,7 @@ export type WorkspaceTab = "overview" | "diagnostics" | "backups" | "settings" |
 
 const ACTIVE_TASK_STATES = new Set(["preparing", "transferring", "committing", "verifying"]);
 
-function AppShell() {
+function AppShell({ desktop }: { readonly desktop?: DesktopState }) {
   const snapshot = useBackendSnapshot();
   const simulation = useSimulationController();
   const { locale, setLocale, t } = useI18n();
@@ -107,6 +108,8 @@ function AppShell() {
   ];
 
   const hasSimControls = snapshot.source === "simulated" && Boolean(simulation);
+  const desktopTitle = desktop ? t.desktop.status[desktop.phase] : null;
+  const deviceTab = activeTab === "overview" || activeTab === "diagnostics" || activeTab === "backups";
 
   return (
     <div className="app-shell">
@@ -175,7 +178,7 @@ function AppShell() {
             <h2 className="rail-section-title">{t.nav.devicesSection}</h2>
             <div className="device-list">
               {snapshot.devices.length === 0 ? (
-                <div className="rail-empty">{t.device.noDevicesTitle}</div>
+                <div className="rail-empty">{desktopTitle ?? t.device.noDevicesTitle}</div>
               ) : (
                 snapshot.devices.map((device) => {
                   const selected = device.id === selectedDeviceId;
@@ -270,17 +273,30 @@ function AppShell() {
         </aside>
 
         <main id="main-stage" className="main-stage" tabIndex={-1}>
-          {activeTab === "overview" && (
+          {desktop && deviceTab && (
+            <div className="stage-inner">
+              <div className="page-header">
+                <h1 className="page-title">{t.nav[activeTab]}</h1>
+              </div>
+              <section className="panel" role="status">
+                <h2 className="panel-title">{desktopTitle}</h2>
+                {desktop.phase === "ready" && (
+                  <p>{t.desktop.serviceLabel} {t.desktop.appleService[desktop.info.appleService]}</p>
+                )}
+              </section>
+            </div>
+          )}
+          {!desktop && activeTab === "overview" && (
             <OverviewView
               device={selectedDevice}
               onNavigate={setActiveTab}
               onNotifyError={handleNotifyError}
             />
           )}
-          {activeTab === "diagnostics" && (
+          {!desktop && activeTab === "diagnostics" && (
             <DiagnosticsView device={selectedDevice} onToast={pushToast} />
           )}
-          {activeTab === "backups" && (
+          {!desktop && activeTab === "backups" && (
             <BackupsView
               device={selectedDevice}
               backupDir={backupDir}
@@ -289,12 +305,13 @@ function AppShell() {
           )}
           {activeTab === "settings" && (
             <SettingsView
+              desktop={desktop}
               backupDir={backupDir}
               onChangeBackupDir={setBackupDir}
               onToast={pushToast}
             />
           )}
-          {activeTab === "about" && <AboutView onToast={pushToast} />}
+          {activeTab === "about" && <AboutView onToast={pushToast} desktop={desktop} />}
         </main>
       </div>
 
@@ -303,12 +320,12 @@ function AppShell() {
           <span>
             {t.app.statusContract}: <span className="mono">{snapshot.contractVersion}</span>
           </span>
-          <span className="tabular">
+          {!desktop && <span className="tabular">
             {t.app.statusDevices}: {snapshot.devices.length}
-          </span>
-          <span className="tabular">
+          </span>}
+          {!desktop && <span className="tabular">
             {t.app.statusActiveTasks}: {activeTaskCount}
-          </span>
+          </span>}
         </div>
         <div className="statusbar-group">
           <span className="mono tabular">
@@ -325,11 +342,13 @@ function AppShell() {
 export function App({
   backend,
   simulation,
+  desktop,
   initialLocale,
   initialTheme,
 }: {
   readonly backend: AeiouBackend;
   readonly simulation?: SimulationController;
+  readonly desktop?: DesktopState;
   readonly initialLocale?: Locale;
   readonly initialTheme?: ThemePreference;
 }) {
@@ -337,7 +356,7 @@ export function App({
     <ThemeProvider initialTheme={initialTheme}>
       <I18nProvider initialLocale={initialLocale}>
         <BackendProvider backend={backend} simulation={simulation}>
-          <AppShell />
+          <AppShell desktop={desktop} />
         </BackendProvider>
       </I18nProvider>
     </ThemeProvider>

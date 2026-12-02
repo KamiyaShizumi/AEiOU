@@ -251,7 +251,7 @@ export function OverviewView({
                   {t.backups.bytesTransferred}: {formatBytes(latestTask.bytesTransferred)}
                   {latestTask.totalBytes !== null
                     ? ` / ${formatBytes(latestTask.totalBytes)}`
-                    : ` · ${t.backups.totalUnknown}`}
+                    : ` (${t.backups.totalUnknown})`}
                 </div>
               </div>
             ) : (

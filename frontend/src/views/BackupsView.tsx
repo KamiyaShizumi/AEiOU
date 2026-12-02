@@ -270,7 +270,7 @@ export function BackupsView({
                       {t.backups.bytesTransferred}: {formatBytes(task.bytesTransferred)}
                       {task.totalBytes !== null
                         ? ` / ${formatBytes(task.totalBytes)} (${percent}%)`
-                        : ` · ${t.backups.totalUnknown}`}
+                        : ` (${t.backups.totalUnknown})`}
                     </div>
                     <div>
                       {t.backups.transferRate}: {formatRate(task.bytesPerSecond)}

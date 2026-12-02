@@ -9,6 +9,12 @@
 - `totalBytes: null` 表示总量未知。诊断的 `unavailable` 值为 `null`，`stale` 为保留的上次读数。`available` 的 `0` 是有效测量值。USB 端口输出、设备输入、PD 协商上限及电池净功率独立呈现。
 - `source: "simulated"` 表示本地开发数据。`source: "native"` 保留给正式适配器。命令失败以 `BackendErrorCode` 返回，文案由界面按语言呈现。
 
+## Tauri 桌面入口
+
+桌面构建按 `desktop` 模式打包。启动后，`desktop_status` 读取 Windows Apple 移动设备服务状态、WebView2 版本和 EXE 同级的数据目录。桌面 UI 仅展示这次读取的结果。当前设备发现、诊断查询和备份命令待接入后端实现。
+
+原生命令仅对主窗口授权。用户点击开发者链接时可调用 `open_developer_profile` 打开固定地址。构建检查使用进程的 `--smoke-test` 参数，前端读取 IPC 后通过 `finish_desktop_smoke` 结束测试。浏览器入口使用现有模拟契约。 [Tauri 命令与参数](https://v2.tauri.app/develop/calling-rust/)
+
 ## CLI 原型 0.1.0
 
 契约版本为 `0.1.0`。CLI 成功时在标准输出返回一个 JSON 对象，包含 `product`（固定为 `AEiOU`）、`contract_version` 和 `source`。数据结构在 [contract.py](../src/aeiou/contract.py) 定义。

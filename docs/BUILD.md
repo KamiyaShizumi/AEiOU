@@ -1,5 +1,19 @@
 # AEiOU 构建与安装研究
 
+## Windows 原生开发构建
+
+```powershell
+python -B -m scripts.build_desktop
+```
+
+在项目根目录的 Windows 桌面会话运行。需要 Windows x64、Node 24 和已按 `frontend/package-lock.json` 准备的依赖、Rust x64 MSVC、Visual Studio C++ Build Tools 和 WebView2 Runtime。该命令优先查找项目自己的 `.work/toolchains/cargo/bin/cargo.exe`。已在项目私有目录准备并核对官方 Rust 1.100.1 的 rustc、Cargo 和标准库。
+
+原生版单独构建前端资源并嵌入 Tauri。它与 Python 技术原型共用本地版本计数器，使用同一个四段版本及 UTC 编译周。构建时把相同版本的四段数值分别写入关于页和 Windows 固定版本资源。通过 WebView2 IPC 冒烟检查后，仅替换开发目录里的对应构建文件。数据和 WebView2 配置位于 EXE 同级的 `data/`。设备通信和备份能力按各自里程碑验证。
+
+开发产物位于 `.work/AEiOU-Unpack-x64/`，包含 `AEiOU.exe`、`build.json` 和 `LICENSE`。清单记录提交、版本、编译周和 EXE 的 SHA-256。Windows 10 22H2 主机预验收覆盖中文及空格路径、WebView2 加载、原生状态查询和随包数据目录。受限构建沙箱内曾停在窗口创建阶段，启动检查应在能运行 WebView2 的桌面会话执行。
+
+Tauri 开发构建采用 A01，正式安装器与卸载器仍按下文验收。浏览器模拟入口见 [前端交接](ANTIGRAVITY.md)。 [Tauri 安装与构建前置条件](https://v2.tauri.app/start/prerequisites/)
+
 ## Phase 0 可验证构建
 
 `scripts/build_prototype.py` 生成 Windows 本地技术验证用的 Python 归档 `.work/AEiOU.pyz`。归档记录四段版本、UTC ISO 编译周、实际 UTC 时间、Git 提交、构建配置及源文件改动标记。可用 `python -B .work/AEiOU.pyz --version` 核对。

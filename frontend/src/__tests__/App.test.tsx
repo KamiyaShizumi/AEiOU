@@ -1,13 +1,47 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import { StrictMode } from "react";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createMockBackend } from "../../../shared/frontend/mock.ts";
 import { App } from "../App.tsx";
+import { DevAppRoot } from "../DevAppRoot.tsx";
 import type { SimulationController } from "../backend/context.tsx";
 
 describe("AEiOU formal frontend", () => {
+  it("starts the first backup under StrictMode and keeps it when playback changes", async () => {
+    window.localStorage.setItem("aeiou.locale", "en");
+    try {
+      const user = userEvent.setup();
+      render(<StrictMode><DevAppRoot /></StrictMode>);
+      await user.click(screen.getByRole("button", { name: "Start Full Backup" }));
+      expect(await screen.findByText("sim-backup-1")).toBeInTheDocument();
+      await user.click(screen.getByRole("radio", { name: "Manual" }));
+      expect(screen.getByText("sim-backup-1")).toBeInTheDocument();
+      expect(screen.queryByText("Backend service is currently unavailable.")).not.toBeInTheDocument();
+    } finally {
+      window.localStorage.removeItem("aeiou.locale");
+    }
+  });
+
+  it("reports clipboard errors without reporting a successful copy", async () => {
+    const session = createMockBackend({ stepIntervalMs: null });
+    const user = userEvent.setup();
+    const failingClipboard = vi.spyOn(navigator.clipboard, "writeText")
+      .mockRejectedValueOnce(new Error("Clipboard is locked"));
+    try {
+      render(<App backend={session.backend} initialLocale="en" />);
+      await user.click(screen.getByRole("button", { name: "About AEiOU" }));
+      await user.click(screen.getByRole("button", { name: "Copy diagnostic info" }));
+      expect(await screen.findByText("Couldn’t copy the information. Try again.")).toBeInTheDocument();
+      expect(screen.queryByText("Copied diagnostic info")).not.toBeInTheDocument();
+    } finally {
+      failingClipboard.mockRestore();
+      session.dispose();
+    }
+  });
+
   it("renders multi-device ready state, zero native <select>, and shows disabled backup reason on untrusted phone", async () => {
     const session = createMockBackend({ scenario: "ready", stepIntervalMs: null });
     const user = userEvent.setup();
@@ -105,7 +139,7 @@ describe("AEiOU formal frontend", () => {
     await user.click(screen.getByRole("button", { name: "Backups" }));
     await user.click(screen.getByRole("button", { name: "Incremental Backup" }));
 
-    await waitFor(() => expect(screen.getByText(/Total unknown · streaming/)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(/Total size unknown/)).toBeInTheDocument());
 
     await user.click(screen.getByRole("button", { name: "Cancel task" }));
     expect(screen.getByRole("dialog")).toBeInTheDocument();

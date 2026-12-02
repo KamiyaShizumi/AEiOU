@@ -8,6 +8,7 @@ import type {
   Measurement,
   MeasurementKind,
 } from "../../../shared/frontend/contract.ts";
+import type { AppleServiceState } from "../backend/desktop.ts";
 
 export type Locale = "zh-CN" | "en";
 
@@ -23,6 +24,13 @@ export interface Messages {
     readonly statusContract: string;
     readonly statusDevices: string;
     readonly statusActiveTasks: string;
+    readonly copyFailed: string;
+  };
+  readonly desktop: {
+    readonly status: Record<"loading" | "ready" | "unavailable", string>;
+    readonly serviceLabel: string;
+    readonly appleService: Record<AppleServiceState, string>;
+    readonly openLinkFailed: string;
   };
   readonly nav: {
     readonly devicesSection: string;
@@ -253,6 +261,23 @@ export const messages: Record<Locale, Messages> = {
       statusContract: "契约",
       statusDevices: "设备",
       statusActiveTasks: "活动任务",
+      copyFailed: "复制失败，请重试。",
+    },
+    desktop: {
+      status: {
+        loading: "正在连接桌面服务",
+        ready: "此版本暂未提供设备连接和备份",
+        unavailable: "桌面服务暂不可用",
+      },
+      serviceLabel: "Apple 移动设备服务",
+      appleService: {
+        running: "正在运行",
+        stopped: "已停止",
+        missing: "未安装",
+        transitioning: "状态正在变化",
+        unavailable: "无法读取状态",
+      },
+      openLinkFailed: "无法打开浏览器，请重试。",
     },
     nav: {
       devicesSection: "已发现设备",
@@ -418,7 +443,7 @@ export const messages: Record<Locale, Messages> = {
       pipelineTitle: "生命周期阶段",
       activeAndHistoryTitle: "任务队列与记录",
       noTasks: "尚无备份任务。选择已信任设备即可开始完整或增量备份。",
-      totalUnknown: "总量未知 · 流式增量",
+      totalUnknown: "总量未知",
       cancelAction: "取消任务",
       cancelConfirmTitle: "确认取消备份任务",
       cancelConfirmBody: "将中止当前正在进行的备份，此前已完成的备份不受影响。",
@@ -541,6 +566,23 @@ export const messages: Record<Locale, Messages> = {
       statusContract: "Contract",
       statusDevices: "Devices",
       statusActiveTasks: "Active tasks",
+      copyFailed: "Couldn’t copy the information. Try again.",
+    },
+    desktop: {
+      status: {
+        loading: "Connecting to the desktop service",
+        ready: "Device connection and backups are unavailable in this build",
+        unavailable: "The desktop service is unavailable",
+      },
+      serviceLabel: "Apple Mobile Device Service",
+      appleService: {
+        running: "Running",
+        stopped: "Stopped",
+        missing: "Not installed",
+        transitioning: "Changing state",
+        unavailable: "Status unavailable",
+      },
+      openLinkFailed: "Couldn’t open the browser. Try again.",
     },
     nav: {
       devicesSection: "Discovered Devices",
@@ -706,7 +748,7 @@ export const messages: Record<Locale, Messages> = {
       pipelineTitle: "Lifecycle stages",
       activeAndHistoryTitle: "Task queue & history",
       noTasks: "No backup tasks yet. Select a trusted device to start a full or incremental backup.",
-      totalUnknown: "Total unknown · streaming",
+      totalUnknown: "Total size unknown",
       cancelAction: "Cancel task",
       cancelConfirmTitle: "Cancel backup task?",
       cancelConfirmBody:

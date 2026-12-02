@@ -40,6 +40,16 @@ export function findMeasurement(
   return device?.measurements.find((m) => m.kind === kind);
 }
 
+export async function writeClipboard(text: string): Promise<boolean> {
+  try {
+    if (!navigator.clipboard) return false;
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function buildSanitizedDiagnosticsPayload(
   snapshot: BackendSnapshot,
   device?: DeviceSnapshot,
@@ -58,7 +68,6 @@ export function buildSanitizedDiagnosticsPayload(
       },
       device: device
         ? {
-            id: device.id,
             connection: device.connection,
             trust: device.trust,
             model: device.model,

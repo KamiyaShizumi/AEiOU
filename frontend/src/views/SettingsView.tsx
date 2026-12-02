@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useState } from "react";
+import type { DesktopState } from "../backend/desktop.ts";
 import { FolderIcon, ShieldIcon } from "../components/Icons.tsx";
 import { Button } from "../components/ui/Button.tsx";
 import { ConfirmDialog } from "../components/ui/Dialog.tsx";
@@ -11,10 +12,12 @@ import type { Locale } from "../i18n/messages.ts";
 import { useTheme, type ThemePreference } from "../theme/context.tsx";
 
 export function SettingsView({
+  desktop,
   backupDir,
   onChangeBackupDir,
   onToast,
 }: {
+  readonly desktop?: DesktopState;
   readonly backupDir: string;
   readonly onChangeBackupDir: (path: string) => void;
   readonly onToast: (text: string) => void;
@@ -92,6 +95,16 @@ export function SettingsView({
         </p>
       </section>
 
+      {desktop ? (
+        <section className="panel">
+          <div className="panel-header">
+            <h2 className="panel-title">{t.settings.dataRootLabel}</h2>
+          </div>
+          <p className="mono" style={{ overflowWrap: "anywhere" }}>
+            {desktop.phase === "ready" ? desktop.info.dataDir : t.desktop.status[desktop.phase]}
+          </p>
+        </section>
+      ) : <>
       <section className="panel">
         <div className="panel-header">
           <h2 className="panel-title">{t.settings.storageTitle}</h2>
@@ -198,6 +211,7 @@ export function SettingsView({
         }}
         onCancel={() => setCleanOpen(false)}
       />
+      </>}
     </div>
   );
 }

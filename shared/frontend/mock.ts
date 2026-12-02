@@ -95,6 +95,7 @@ export function createMockBackend({ scenario = "ready", stepIntervalMs = 450 }: 
   };
   let nextId = 1;
   let disposed = false;
+  let stepInterval = stepIntervalMs;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const listeners = new Set<() => void>();
 
@@ -106,12 +107,20 @@ export function createMockBackend({ scenario = "ready", stepIntervalMs = 450 }: 
 
   function schedule() {
     const active = snapshot.backups.some(task => activeStates.has(task.state));
-    if ((!active || disposed) && timer !== undefined) {
+    if (!active || disposed || stepInterval === null) {
       clearTimeout(timer);
       timer = undefined;
-    } else if (active && !disposed && stepIntervalMs !== null && timer === undefined) {
-      timer = setTimeout(advance, stepIntervalMs);
+    } else if (timer === undefined) {
+      timer = setTimeout(advance, stepInterval);
     }
+  }
+
+  function setStepInterval(interval: number | null) {
+    if (stepInterval === interval || disposed) return;
+    stepInterval = interval;
+    clearTimeout(timer);
+    timer = undefined;
+    schedule();
   }
 
   function advance() {
@@ -181,5 +190,5 @@ export function createMockBackend({ scenario = "ready", stepIntervalMs = 450 }: 
     listeners.clear();
   }
 
-  return { backend, advance, setDeviceConnected, dispose };
+  return { backend, advance, setDeviceConnected, setStepInterval, dispose };
 }
