@@ -84,7 +84,7 @@ def main() -> None:
     filename = f"AEiOU-{version}-Windows-x64-Unpack.zip"
     with tempfile.TemporaryDirectory(dir=directory) as scratch:
         staged = Path(scratch) / filename
-        with ZipFile(staged, "w", ZIP_DEFLATED, compresslevel=6) as package:
+        with ZipFile(staged, "w", ZIP_DEFLATED, compresslevel=6, strict_timestamps=False) as package:
             for path in (executable, manifest_path, UNPACK / "LICENSE"):
                 package.write(path, path.name)
             third_party_archive(package)
