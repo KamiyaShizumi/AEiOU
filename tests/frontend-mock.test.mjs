@@ -15,7 +15,7 @@ function setup(t, scenario = "ready") {
 
 test("empty, trust, multiple-device and disconnected scenarios expose distinct states", t => {
   const empty = setup(t, "empty").backend.getSnapshot();
-  assert.equal(empty.contractVersion, "0.2.0");
+  assert.equal(empty.contractVersion, "0.3.0");
   assert.equal(empty.source, "simulated");
   assert.deepEqual(empty.devices, []);
   const untrusted = setup(t, "trust_required").backend.getSnapshot().devices[0];

@@ -45,18 +45,17 @@ export function BackupsView({
 }: {
   readonly device?: DeviceSnapshot;
   readonly backupDir: string;
-  readonly onChangeBackupDir: (path: string) => void;
+  readonly onChangeBackupDir?: (path: string) => void;
 }) {
   const snapshot = useBackendSnapshot();
   const { startBackup, cancelBackup } = useBackendActions();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [errorCode, setErrorCode] = useState<BackendErrorCode | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [cancelTarget, setCancelTarget] = useState<BackupTask | null>(null);
 
-  const hasActiveOnDevice = device
-    ? snapshot.backups.some((task) => task.deviceId === device.id && ACTIVE_STATES.has(task.state))
-    : false;
+  const hasActiveOnDevice = snapshot.backups.some((task) =>
+    (snapshot.source === "native" || task.deviceId === device?.id) && ACTIVE_STATES.has(task.state));
 
   const canFull = Boolean(device && device.backupModes.includes("full") && !hasActiveOnDevice);
   const canIncremental = Boolean(
@@ -67,11 +66,14 @@ export function BackupsView({
     ? t.device.disabledReason.noDevice
     : device.connection === "disconnected"
       ? t.device.disabledReason.disconnected
-      : device.trust !== "trusted"
+      : device.trust === "locked"
+        ? t.backups.errors.device_locked
+        : device.trust !== "trusted"
         ? t.device.disabledReason.trustRequired
         : hasActiveOnDevice
           ? t.device.disabledReason.taskInProgress
-          : null;
+          : device.backupModes.length === 0 ? t.backups.errors.operation_unavailable
+            : snapshot.source === "native" && !canIncremental ? t.backups.errors.backup_base_missing : null;
 
   const handleStart = async (mode: BackupMode) => {
     if (!device) return;
@@ -150,10 +152,10 @@ export function BackupsView({
                 {backupDir}
               </div>
             </div>
-            <Button variant="secondary" onClick={() => setPickerOpen(true)}>
+            {onChangeBackupDir && <Button variant="secondary" onClick={() => setPickerOpen(true)}>
               <FolderIcon size={15} />
               {t.backups.chooseDirectory}
-            </Button>
+            </Button>}
           </div>
           {disabledReason && (
             <div className="settings-row">
@@ -204,14 +206,17 @@ export function BackupsView({
                         {t.backups.stateLabels[task.state]}
                       </span>
                       <span style={{ fontSize: 12.5, color: "var(--ink-muted)" }}>
-                        {t.backups.taskDevice}: <span className="mono">{task.deviceId}</span>
+                        {t.backups.taskDevice}: <span className="mono">{task.deviceModel ?? (task.deviceId || t.device.unknownModel)}</span>
                       </span>
+                      {task.finishedAt && <time dateTime={new Date(task.finishedAt).toISOString()}>
+                        {new Intl.DateTimeFormat(locale, { dateStyle: "short", timeStyle: "short" }).format(task.finishedAt)}
+                      </time>}
                     </div>
 
                     <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                       {!task.canCancel && isActiveTask && (
                         <span style={{ fontSize: 12, color: "var(--ink-muted)" }}>
-                          {t.backups.cancelLockedHint}
+                          {task.cancelRequested ? t.backups.cancelling : t.backups.cancelLockedHint}
                         </span>
                       )}
                       {isActiveTask && (
@@ -292,12 +297,12 @@ export function BackupsView({
         )}
       </section>
 
-      <DirectoryPickerDialog
+      {onChangeBackupDir && <DirectoryPickerDialog
         open={pickerOpen}
         initialPath={backupDir}
         onSelect={onChangeBackupDir}
         onClose={() => setPickerOpen(false)}
-      />
+      />}
 
       <ConfirmDialog
         open={cancelTarget !== null}

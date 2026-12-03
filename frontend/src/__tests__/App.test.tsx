@@ -122,7 +122,7 @@ describe("AEiOU formal frontend", () => {
     act(() => session.advance()); // committing (canCancel = false)
 
     expect(screen.getByRole("button", { name: "Cancel task" })).toBeDisabled();
-    expect(screen.getByText("Finalizing backup — cannot cancel now")).toBeInTheDocument();
+    expect(screen.getByText("Finalizing backup")).toBeInTheDocument();
 
     act(() => session.advance()); // verifying
     act(() => session.advance()); // completed

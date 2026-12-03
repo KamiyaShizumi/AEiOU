@@ -27,7 +27,12 @@ export interface Messages {
     readonly copyFailed: string;
   };
   readonly desktop: {
-    readonly status: Record<"loading" | "ready" | "unavailable", string>;
+    readonly status: Record<"loading" | "unavailable", string>;
+    readonly connection: Record<"checking" | "service_unavailable" | "unavailable", string>;
+    readonly refresh: string;
+    readonly refreshing: string;
+    readonly connectHelp: string;
+    readonly trustHelp: string;
     readonly serviceLabel: string;
     readonly appleService: Record<AppleServiceState, string>;
     readonly openLinkFailed: string;
@@ -154,6 +159,7 @@ export interface Messages {
     readonly cancelConfirmAction: string;
     readonly keepRunningAction: string;
     readonly cancelLockedHint: string;
+    readonly cancelling: string;
     readonly bytesTransferred: string;
     readonly transferRate: string;
     readonly taskDevice: string;
@@ -259,16 +265,20 @@ export const messages: Record<Locale, Messages> = {
       toggleSimulation: "展开或收起开发模拟控制台",
       skipToMain: "跳至主内容区",
       statusContract: "契约",
-      statusDevices: "设备",
+      statusDevices: "已连接设备",
       statusActiveTasks: "活动任务",
       copyFailed: "复制失败，请重试。",
     },
     desktop: {
       status: {
         loading: "正在连接桌面服务",
-        ready: "此版本暂未提供设备连接和备份",
         unavailable: "桌面服务暂不可用",
       },
+      connection: { checking: "正在查找 USB 设备", service_unavailable: "Apple 移动设备服务不可用", unavailable: "暂时无法查找 USB 设备" },
+      refresh: "刷新设备",
+      refreshing: "正在刷新",
+      connectHelp: "用 USB 连接 iPhone 或 iPad。Apple 移动设备服务的状态可在设置中查看。",
+      trustHelp: "解锁设备，在 Apple Devices 或 iTunes 中完成信任，然后刷新设备。",
       serviceLabel: "Apple 移动设备服务",
       appleService: {
         running: "正在运行",
@@ -318,6 +328,7 @@ export const messages: Record<Locale, Messages> = {
       trust: {
         unknown: "信任未知",
         trust_required: "等待设备信任",
+        locked: "设备已锁定",
         trusted: "已信任",
       },
       trustPromptTitle: "请在设备上确认信任此电脑",
@@ -330,7 +341,7 @@ export const messages: Record<Locale, Messages> = {
       connectionLabel: "连接状态",
       trustLabel: "信任状态",
       backupCapabilitiesLabel: "可用备份模式",
-      noCapabilities: "连接并信任后可用",
+      noCapabilities: "当前不可用",
       disabledReason: {
         noDevice: "连接设备后即可开始备份。",
         disconnected: "设备已断开，重新连接后可开始备份。",
@@ -450,6 +461,7 @@ export const messages: Record<Locale, Messages> = {
       cancelConfirmAction: "确认取消",
       keepRunningAction: "继续运行",
       cancelLockedHint: "正在提交与校验，暂不可取消",
+      cancelling: "正在取消",
       bytesTransferred: "已传输",
       transferRate: "瞬时速率",
       taskDevice: "目标设备",
@@ -459,11 +471,17 @@ export const messages: Record<Locale, Messages> = {
         backend_unavailable: "后端服务暂不可用。",
         device_not_found: "未找到目标设备。",
         device_disconnected: "设备已断开连接。",
+        device_locked: "解锁设备后重试。",
         trust_required: "请先在设备上确认信任此电脑。",
         operation_unavailable: "当前设备不支持所选备份模式。",
         task_in_progress: "该设备已有正在进行的备份任务。",
         task_not_found: "未找到指定的备份任务。",
         task_not_cancellable: "当前阶段暂不支持取消任务。",
+        backup_base_missing: "完成一次完整备份后即可使用增量备份。",
+        backup_encrypted: "此设备已启用加密备份，当前版本暂无法校验加密备份。",
+        backup_invalid: "备份未通过目录或清单校验。",
+        backup_failed: "设备备份未完成。",
+        storage_unavailable: "无法写入备份目录，请检查目录权限和磁盘空间。",
       },
     },
     settings: {
@@ -564,16 +582,20 @@ export const messages: Record<Locale, Messages> = {
       toggleSimulation: "Toggle development simulation harness",
       skipToMain: "Skip to main content",
       statusContract: "Contract",
-      statusDevices: "Devices",
+      statusDevices: "Connected devices",
       statusActiveTasks: "Active tasks",
       copyFailed: "Couldn’t copy the information. Try again.",
     },
     desktop: {
       status: {
         loading: "Connecting to the desktop service",
-        ready: "Device connection and backups are unavailable in this build",
         unavailable: "The desktop service is unavailable",
       },
+      connection: { checking: "Looking for USB devices", service_unavailable: "Apple Mobile Device Service is unavailable", unavailable: "USB device discovery is unavailable" },
+      refresh: "Refresh devices",
+      refreshing: "Refreshing",
+      connectHelp: "Connect an iPhone or iPad using USB. Check Apple Mobile Device Service in Settings.",
+      trustHelp: "Unlock the device, establish trust in Apple Devices or iTunes, then refresh devices.",
       serviceLabel: "Apple Mobile Device Service",
       appleService: {
         running: "Running",
@@ -623,6 +645,7 @@ export const messages: Record<Locale, Messages> = {
       trust: {
         unknown: "Trust unknown",
         trust_required: "Trust required",
+        locked: "Device locked",
         trusted: "Trusted",
       },
       trustPromptTitle: "Trust this computer on the device",
@@ -635,7 +658,7 @@ export const messages: Record<Locale, Messages> = {
       connectionLabel: "Connection",
       trustLabel: "Trust state",
       backupCapabilitiesLabel: "Available backup modes",
-      noCapabilities: "Available once connected & trusted",
+      noCapabilities: "Unavailable",
       disabledReason: {
         noDevice: "Connect a device to start a backup.",
         disconnected: "Device is disconnected. Reconnect to start a backup.",
@@ -755,7 +778,8 @@ export const messages: Record<Locale, Messages> = {
         "Stops the in-progress backup. Previously completed backups remain intact.",
       cancelConfirmAction: "Cancel backup",
       keepRunningAction: "Keep running",
-      cancelLockedHint: "Finalizing backup — cannot cancel now",
+      cancelLockedHint: "Finalizing backup",
+      cancelling: "Cancelling",
       bytesTransferred: "Transferred",
       transferRate: "Throughput",
       taskDevice: "Device",
@@ -765,11 +789,17 @@ export const messages: Record<Locale, Messages> = {
         backend_unavailable: "Backend service is currently unavailable.",
         device_not_found: "Target device was not found.",
         device_disconnected: "Device disconnected.",
+        device_locked: "Unlock the device and try again.",
         trust_required: "Trust this computer on the device first.",
         operation_unavailable: "Selected backup mode is unavailable for this device.",
         task_in_progress: "A backup task is already running on this device.",
         task_not_found: "Backup task was not found.",
         task_not_cancellable: "Task cannot be cancelled at this stage.",
+        backup_base_missing: "Complete a full backup to enable incremental backups.",
+        backup_encrypted: "The device uses encrypted backups. This build cannot verify them yet.",
+        backup_invalid: "Backup verification failed for the directory or manifest.",
+        backup_failed: "Device backup did not finish.",
+        storage_unavailable: "Couldn’t write the backup. Check folder access and free space.",
       },
     },
     settings: {

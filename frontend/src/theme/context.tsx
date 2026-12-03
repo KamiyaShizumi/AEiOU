@@ -14,7 +14,7 @@ function readInitialTheme(): ThemePreference {
   } catch {
     // Ignore storage errors.
   }
-  return "light";
+  return "system";
 }
 
 function resolveSystemTheme(): ResolvedTheme {
@@ -46,6 +46,7 @@ export function ThemeProvider({
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const handleChange = () => setSystemTheme(media.matches ? "dark" : "light");
+    handleChange();
     media.addEventListener("change", handleChange);
     return () => media.removeEventListener("change", handleChange);
   }, []);

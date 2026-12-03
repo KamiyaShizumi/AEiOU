@@ -3,6 +3,9 @@
 fn main() {
     let commands = tauri_build::AppManifest::new().commands(&[
         "desktop_status",
+        "desktop_snapshot",
+        "begin_backup",
+        "cancel_backup",
         "finish_desktop_smoke",
         "open_developer_profile",
     ]);

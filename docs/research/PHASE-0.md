@@ -1,6 +1,6 @@
 # AEiOU Phase 0 首轮记录
 
-本页为 2026-12-01 的首轮证据。后续 Windows 桌面进度见 [构建与安装研究](BUILD.md)。
+本页为 2026-12-01 的首轮证据。后续 Windows 桌面进度见 [构建与安装研究](../BUILD.md)。
 
 2026-12-01。当前成果是 Windows CLI 原型、初步模拟契约及上游研究。主机验证与设备验证分别记载。
 
@@ -13,7 +13,7 @@
 | Apple 驱动和服务 | Apple Mobile Device Service 正在运行，服务文件版本为 560.60.2.13。DriverStore 内 `usbaapl64.inf` 记录 6.0.9999.69。待确认设备连接时实际绑定的驱动 |
 | 独立仓库 | 按 1.1 版规范在共享 `main` 上开发。工作区登记仍沿用上级 `interactive.dev` |
 
-构建及复现命令见 [README](../README.md)。
+构建及复现命令见 [README](../../README.md)。
 
 | 证据 | 结果 |
 | --- | --- |
@@ -26,14 +26,14 @@
 
 ## 架构与选型
 
-原型将命令入口、类型化事件、模拟后端和 Windows SetupAPI 调用分开。Python 用于技术验证。正式工程按 1.1 版规范优先验证 Tauri 2 + Rust + React / TypeScript。后续在相同 Windows 10 主机上比较 libimobiledevice 和 Rust idevice，使用 pymobiledevice3 交叉核对协议行为。库版本、Apple 驱动、错误、CPU、内存、吞吐和许可作为选型证据。 [上游审计](../research/UPSTREAMS.md)
+原型将命令入口、类型化事件、模拟后端和 Windows SetupAPI 调用分开。Python 用于技术验证。正式工程按 1.1 版规范优先验证 Tauri 2 + Rust + React / TypeScript。后续在相同 Windows 10 主机上比较 libimobiledevice 和 Rust idevice，使用 pymobiledevice3 交叉核对协议行为。库版本、Apple 驱动、错误、CPU、内存、吞吐和许可作为选型证据。 [上游审计](UPSTREAMS.md)
 
 | 正式前端候选 | 初步依据与验证项 |
 | --- | --- |
 | Tauri 2 + Rust + React / TypeScript | Windows 开发依赖 WebView2 和 MSVC。验证固定运行时的体积、更新策略、可配置用户数据目录及离线行为。微软当前承诺 Windows 10 22H2 的 WebView2 更新至少到 2028 年 10 月，需按主机更新条件验证。 [Tauri 前置依赖](https://v2.tauri.app/start/prerequisites/) / [微软生命周期](https://learn.microsoft.com/en-us/DeployEdge/microsoft-edge-support-lifecycle) |
 | Qt 6 / QML + Rust 或 C++ | Qt 6.12 文档列出 Windows 10 1809 及以上 x64，并说明该版本是最后支持 Windows 10 的 Qt 版本。验证指定分支的补丁维护、部署 DLL、启动体积、许可和 macOS 路径。 [Qt Windows 支持](https://doc.qt.io/qt-6/windows.html) |
 
-本机查到 WebView2 151.0.4129.72 及 Visual Studio C++ 工具链所在安装版本 17.14.37906.3。未在 PATH 或默认安装位置查到 Rust 工具链。正式运行时待实际构建。后端使用进程内适配接口起步。工作进程、IPC、WebView 数据目录和后台任务的归属继续依据崩溃恢复与隔离验证决定。 [构建与安装研究](BUILD.md)
+本机查到 WebView2 151.0.4129.72 及 Visual Studio C++ 工具链所在安装版本 17.14.37906.3。未在 PATH 或默认安装位置查到 Rust 工具链。正式运行时待实际构建。后端使用进程内适配接口起步。工作进程、IPC、WebView 数据目录和后台任务的归属继续依据崩溃恢复与隔离验证决定。 [构建与安装研究](../BUILD.md)
 
 ## 备份与恢复
 

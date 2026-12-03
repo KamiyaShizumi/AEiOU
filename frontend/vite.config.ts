@@ -6,6 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
+import { contractVersion } from "../shared/frontend/contract.ts";
 
 const frontendDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(frontendDir, "..");
@@ -77,7 +78,7 @@ function createBuildInfo(mode: string) {
       builtAtUtc: metadata.built_at_utc,
       gitCommit: metadata.git_commit,
       buildTarget: "Windows x64 / Tauri / WebView2",
-      contractVersion: "0.2.0",
+      contractVersion,
       dependencies: readDependencies(),
     };
   }
@@ -88,7 +89,7 @@ function createBuildInfo(mode: string) {
     builtAtUtc: now.toISOString().replace(/\.\d{3}Z$/, "Z"),
     gitCommit: getGitCommit(),
     buildTarget: "Browser",
-    contractVersion: "0.2.0",
+    contractVersion,
     dependencies: readDependencies(),
   };
 }

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-export const contractVersion = "0.2.0";
+export const contractVersion = "0.3.0";
 
 export type MeasurementKind =
   | "battery_level_percent"
@@ -20,7 +20,7 @@ export type BackupMode = "full" | "incremental";
 export interface DeviceSnapshot {
   readonly id: string;
   readonly connection: "connected" | "disconnected";
-  readonly trust: "unknown" | "trust_required" | "trusted";
+  readonly trust: "unknown" | "trust_required" | "trusted" | "locked";
   readonly model: string | null;
   readonly osVersion: string | null;
   readonly measurements: readonly Measurement[];
@@ -40,11 +40,17 @@ export type BackendErrorCode =
   | "backend_unavailable"
   | "device_not_found"
   | "device_disconnected"
+  | "device_locked"
   | "trust_required"
   | "operation_unavailable"
   | "task_in_progress"
   | "task_not_found"
-  | "task_not_cancellable";
+  | "task_not_cancellable"
+  | "backup_base_missing"
+  | "backup_encrypted"
+  | "backup_invalid"
+  | "backup_failed"
+  | "storage_unavailable";
 
 export interface BackupTask {
   readonly id: string;
@@ -52,6 +58,9 @@ export interface BackupTask {
   readonly mode: BackupMode;
   readonly state: BackupState;
   readonly canCancel: boolean;
+  readonly cancelRequested?: boolean;
+  readonly deviceModel?: string | null;
+  readonly finishedAt?: number | null;
   readonly bytesTransferred: number;
   readonly totalBytes: number | null;
   readonly bytesPerSecond: number | null;

@@ -1,23 +1,25 @@
 # AEiOU Phase 0 原型接口
 
-## 前端接口 0.2.0
+## 前端接口 0.3.0
 
-[TypeScript 契约](../shared/frontend/contract.ts) 用于前端，包含设备、诊断、备份任务和类型化错误。[模拟接入和测试](ANTIGRAVITY.md) 提供可运行入口，保留下文的 CLI 原型格式。
+[TypeScript 契约](../shared/frontend/contract.ts) 用于前端，包含设备、诊断、备份任务和类型化错误。[开发入口](DEVELOPMENT.md) 包含模拟接入与测试，下文记录 CLI 原型格式。
 
 - `getSnapshot()` 返回只读快照。订阅回调通知数据已变更，调用方重新读取快照并在卸载时退订。设备 ID 和任务 ID 按不透明字符串使用。
 - `startBackup` 返回是否受理和对应任务，最终结果以快照中的任务状态为准。只有 `completed` 表示验证后的成功。`canCancel` 表示当前能否提交取消请求。
 - `totalBytes: null` 表示总量未知。诊断的 `unavailable` 值为 `null`，`stale` 为保留的上次读数。`available` 的 `0` 是有效测量值。USB 端口输出、设备输入、PD 协商上限及电池净功率独立呈现。
-- `source: "simulated"` 表示本地开发数据。`source: "native"` 保留给正式适配器。命令失败以 `BackendErrorCode` 返回，文案由界面按语言呈现。
+- `source: "simulated"` 表示本地开发数据。`source: "native"` 来自桌面后端。命令失败以 `BackendErrorCode` 返回，文案由界面按语言呈现。
 
 ## Tauri 桌面入口
 
-桌面构建按 `desktop` 模式打包。启动后，`desktop_status` 读取 Windows Apple 移动设备服务状态、WebView2 版本和 EXE 同级的数据目录。桌面 UI 仅展示这次读取的结果。当前设备发现、诊断查询和备份命令待接入后端实现。
+桌面构建按 `desktop` 模式打包。`desktop_status` 读取 Windows Apple 移动设备服务状态、WebView2 版本和 EXE 同级的数据目录。`desktop_snapshot` 返回 USB 扫描状态、设备和备份任务。设备编号在一次应用运行中保持稳定，诊断和状态 IPC 只使用该编号。Pair Record、UDID 和证书留在后端。设备探测仅将服务所有的本机 USB 通信端口作为目标，使用现有设备信任记录。
 
-原生命令仅对主窗口授权。用户点击开发者链接时可调用 `open_developer_profile` 打开固定地址。构建检查使用进程的 `--smoke-test` 参数，前端读取 IPC 后通过 `finish_desktop_smoke` 结束测试。浏览器入口使用现有模拟契约。 [Tauri 命令与参数](https://v2.tauri.app/develop/calling-rust/)
+`begin_backup` 只接收本次运行的设备编号和 `full` 或 `incremental`；`cancel_backup` 接收对应任务 UUID。后端重新识别设备和信任会话，检查加密状态和增量基备份。非加密备份通过 MobileBackup2 写入独立目录，校验设备标识、完成状态、SQLite 清单和数据文件后发布到本地备份历史。设备收到的数据量按会话实际字节统计，包含协议开销，总量和传输速率当前留空。
+
+原生命令仅对主窗口授权。用户点击开发者链接时可调用 `open_developer_profile` 打开固定地址。构建检查使用 `--smoke-test`，用隔离快照验收 IPC 和底栏布局。浏览器入口使用模拟契约。 [Tauri 命令与参数](https://v2.tauri.app/develop/calling-rust/)
 
 ## CLI 原型 0.1.0
 
-契约版本为 `0.1.0`。CLI 成功时在标准输出返回一个 JSON 对象，包含 `product`（固定为 `AEiOU`）、`contract_version` 和 `source`。数据结构在 [contract.py](../src/aeiou/contract.py) 定义。
+契约版本为 `0.1.0`。CLI 成功时在标准输出返回一个 JSON 对象，包含 `product`（固定为 `AEiOU`）、`contract_version` 和 `source`。数据结构在 [contract.py](../prototype/aeiou/contract.py) 定义。
 
 | 命令 | `source` | 结果 |
 | --- | --- | --- |

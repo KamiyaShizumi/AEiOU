@@ -103,6 +103,14 @@ export function SettingsView({
           <p className="mono" style={{ overflowWrap: "anywhere" }}>
             {desktop.phase === "ready" ? desktop.info.dataDir : t.desktop.status[desktop.phase]}
           </p>
+          {desktop.phase === "ready" && (
+            <dl>
+              <dt>{t.settings.backupDirLabel}</dt>
+              <dd className="mono" style={{ overflowWrap: "anywhere" }}>{desktop.info.backupDir}</dd>
+              <dt>{t.desktop.serviceLabel}</dt>
+              <dd>{t.desktop.appleService[desktop.info.appleService]}</dd>
+            </dl>
+          )}
         </section>
       ) : <>
       <section className="panel">

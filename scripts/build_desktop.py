@@ -63,6 +63,10 @@ def build_environment() -> tuple[Path, dict[str, str]]:
         env["PATH"] = os.fspath(cargo.parent) + os.pathsep + env["PATH"]
     env.setdefault("CARGO_HOME", os.fspath(local_cargo))
     env.setdefault("RUSTUP_AUTO_INSTALL", "0")
+    env.setdefault("AWS_LC_SYS_CFLAGS", "/utf-8 /std:c11")
+    env.setdefault("AWS_LC_SYS_PREBUILT_NASM", "1")
+    # ios-core enables AWS-LC transitively. Device TLS uses rustls with ring.
+    env.setdefault("AWS_LC_SYS_NO_JITTER_ENTROPY", "1")
     env["CARGO_TARGET_DIR"] = os.fspath(WORK / "desktop-cargo-target")
     env["npm_config_update_notifier"] = "false"
     return cargo, env
@@ -94,7 +98,7 @@ def build_and_verify(cargo: Path, env: dict[str, str], metadata: dict, scratch: 
             if log.is_file():
                 print(log.read_text(encoding="utf-8"), end="", file=sys.stderr)
         raise SystemExit("AEiOU did not complete its WebView2 IPC smoke test.") from exc
-    expected_commands = ["desktop_status", "finish_desktop_smoke"]
+    expected_commands = ["desktop_status", "desktop_snapshot", "finish_desktop_smoke"]
     trace = smoke_log.read_text(encoding="utf-8").splitlines() if smoke_log.is_file() else []
     if [entry for entry in trace if entry in expected_commands] != expected_commands:
         raise SystemExit("AEiOU did not report a complete frontend-to-native IPC round trip.")

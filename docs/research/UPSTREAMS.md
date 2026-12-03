@@ -13,3 +13,8 @@
 | idevicerestore | 提交 `ed14f0693d80947f539c2a7597999fb90ee1dcf9`。用途为 IPSW 固件恢复，留作后续阶段的资料。根许可证是 LGPL v3，所查入口文件的许可声明为 LGPL v2.1 或之后版本，进一步使用前需按实际文件复核。 [根许可](https://github.com/libimobiledevice/idevicerestore/blob/ed14f0693d80947f539c2a7597999fb90ee1dcf9/COPYING) / [固件恢复入口](https://github.com/libimobiledevice/idevicerestore/blob/ed14f0693d80947f539c2a7597999fb90ee1dcf9/src/idevicerestore.c) |
 
 Windows 试验的优先路径是复用已安装的 Apple 服务，用两个候选实测发现、已有授权的读取、会话冲突和断开重连。进一步集成前固定具体发布版本或 commit，核查 libusbmuxd、libplist、加密库及包装层的传递依赖和许可，并验证最小 Windows 版本。全量源码与许可证审计、实际构建和部署测试仍待执行。
+
+## 原生预发行采用的组件
+
+- `ios-core 0.1.18`（MIT 或 Apache-2.0，提交 `7f26b7247229dc49a405d97aa7189837b5d81128`）用于解析现有 Pair Record、MobileBackup2、AFC 同步锁和设备通知。AEiOU 自行限定 usbmux 连接地址、设备传输类型及已配对证书，采用 rustls 验证 TLS 签名。 [上游代码](https://github.com/oslo254804746/rust-ios-device/tree/7f26b7247229dc49a405d97aa7189837b5d81128)
+- `plist 1.10.5`（MIT）解析属性表，`rusqlite 0.43.0`（MIT，底层 SQLite 属于公有领域）以只读方式检查备份清单。版本及校验值见 [Cargo.lock](../../src-tauri/Cargo.lock)，发行包内附依赖许可文件。

@@ -4,6 +4,9 @@
   "windows": ["main"],
   "permissions": [
     "allow-desktop-status",
+    "allow-desktop-snapshot",
+    "allow-begin-backup",
+    "allow-cancel-backup",
     "allow-finish-desktop-smoke",
     "allow-open-developer-profile"
   ]

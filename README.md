@@ -11,11 +11,12 @@ AEiOU 是采用 GPL-3.0-or-later 的开源 iOS 和 iPadOS 设备管理桌面应�
 | [INST.md](INST.md) | Phase 0 启动指令、职责分工和当前授权范围 |
 | [SPEC.md](SPEC.md) | 产品与工程规范、平台要求、安全要求和验收标准 |
 | [AGENTS.md](AGENTS.md) | 在本目录继续工作的协作入口 |
-| [前端交接记录](docs/ANTIGRAVITY.md) | 首轮前端、离线模拟开发入口、契约及图标 |
+| [开发与测试](docs/DEVELOPMENT.md) | 源码导航、浏览器模拟和回归命令 |
+| [文档索引](docs/README.md) | 接口、构建、研究与历史 |
 
 ## 当前状态
 
-2026-11-29 启动 Phase 0。2026-12-02，Codex 全权接管前端和后端，在本仓库的共享 `main` 迭代 Windows 开发版本。桌面工程使用 Tauri 2、Rust、React 和 TypeScript，Python CLI 继续用于技术验证。 [共享交接](docs/HANDOFF.md)
+桌面工程使用 Tauri 2、Rust、React 和 TypeScript。独立的 Python CLI 保存在 `prototype/`。版本和开发包见 [私有仓库 Releases](https://github.com/KamiyaShizumi/AEiOU/releases)。 [共享交接](docs/HANDOFF.md)
 
 ## 构建和运行
 
@@ -25,7 +26,7 @@ AEiOU 是采用 GPL-3.0-or-later 的开源 iOS 和 iPadOS 设备管理桌面应�
 python -B -m scripts.build_desktop
 ```
 
-构建与 WebView2 IPC 检查通过后发布本地开发产物 `.work/AEiOU-Unpack-x64/AEiOU.exe`。桌面入口提供实际服务状态和便携数据目录，设备通信及备份能力须随其原生实现单独验收。浏览器模拟可用 `npm.cmd --prefix frontend run dev` 启动。 [构建研究](docs/BUILD.md)
+本地开发产物位于 `.work/AEiOU-Unpack-x64/AEiOU.exe`。设备发现使用已安装的 Apple Mobile Device Service，仅扫描 USB 设备。用 Apple Devices 或 iTunes 建立信任后，AEiOU 可读取设备型号、系统版本和可用的电量。备份管理支持预览版的非加密完整备份、基于同设备历史的增量备份和本地历史。 [使用与构建](docs/BUILD.md) / [接口](docs/API.md)
 
 ### Python 技术原型
 
@@ -39,7 +40,7 @@ python -B .work/AEiOU.pyz layout
 python -B .work/AEiOU.pyz simulate
 python -B .work/AEiOU.pyz simulate --backup-result failed
 python -B .work/AEiOU.pyz simulate --backup-result cancelled
-$env:PYTHONPATH = (Resolve-Path -LiteralPath src).Path
+$env:PYTHONPATH = (Resolve-Path -LiteralPath prototype).Path
 python -B -m unittest discover -s tests -v
 ```
 
@@ -57,4 +58,4 @@ python -B -m unittest discover -s tests -v
 
 开发者为 KamiyaShizumi。AEiOU 以 GNU 通用公共许可证第 3 版或任何后续版本授权。 [开发者主页](https://github.com/KamiyaShizumi) / [许可证全文](LICENSE)
 
-[共享交接](docs/HANDOFF.md) / [上游审计](research/UPSTREAMS.md) / [构建与安装研究](docs/BUILD.md) / [正式图标](art/icons/README.md)
+[共享交接](docs/HANDOFF.md) / [上游审计](docs/research/UPSTREAMS.md) / [构建与安装研究](docs/BUILD.md) / [正式图标](art/icons/README.md)

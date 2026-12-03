@@ -86,9 +86,9 @@ def open_build_ledger(directory: Path) -> sqlite3.Connection:
 
 
 def build_archive(staged: Path, version: str) -> dict:
-    metadata = build_metadata(version, "phase-0-python-zipapp", ["src", "scripts/build_prototype.py"])
+    metadata = build_metadata(version, "phase-0-python-zipapp", ["prototype", "scripts/build_prototype.py"])
     create_archive(
-        ROOT / "src",
+        ROOT / "prototype",
         staged,
         compressed=True,
         filter=lambda path: path.name != "__pycache__" and (path.is_dir() or path.suffix == ".py"),

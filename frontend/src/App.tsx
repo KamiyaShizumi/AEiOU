@@ -21,6 +21,7 @@ import {
   TabletIcon,
 } from "./components/Icons.tsx";
 import { SimulationHarness } from "./components/SimulationHarness.tsx";
+import { Button } from "./components/ui/Button.tsx";
 import { SegmentedControl } from "./components/ui/SegmentedControl.tsx";
 import { Select } from "./components/ui/Select.tsx";
 import { ToastRegion, type ToastMessage } from "./components/ui/Toast.tsx";
@@ -37,7 +38,13 @@ export type WorkspaceTab = "overview" | "diagnostics" | "backups" | "settings" |
 
 const ACTIVE_TASK_STATES = new Set(["preparing", "transferring", "committing", "verifying"]);
 
-function AppShell({ desktop }: { readonly desktop?: DesktopState }) {
+interface DesktopProps {
+  readonly desktop?: DesktopState;
+  readonly onRefreshDevices?: () => void;
+  readonly refreshingDevices?: boolean;
+}
+
+function AppShell({ desktop, onRefreshDevices, refreshingDevices }: DesktopProps) {
   const snapshot = useBackendSnapshot();
   const simulation = useSimulationController();
   const { locale, setLocale, t } = useI18n();
@@ -88,6 +95,7 @@ function AppShell({ desktop }: { readonly desktop?: DesktopState }) {
   const activeTaskCount = snapshot.backups.filter((task) =>
     ACTIVE_TASK_STATES.has(task.state),
   ).length;
+  const connectedCount = snapshot.devices.filter(device => device.connection === "connected").length;
 
   const navItems: readonly {
     id: WorkspaceTab;
@@ -108,8 +116,10 @@ function AppShell({ desktop }: { readonly desktop?: DesktopState }) {
   ];
 
   const hasSimControls = snapshot.source === "simulated" && Boolean(simulation);
-  const desktopTitle = desktop ? t.desktop.status[desktop.phase] : null;
-  const deviceTab = activeTab === "overview" || activeTab === "diagnostics" || activeTab === "backups";
+  const discovery = desktop?.phase === "ready" ? desktop.connection : null;
+  const desktopTitle = desktop && desktop.phase !== "ready" ? t.desktop.status[desktop.phase]
+    : discovery && discovery !== "ready" ? t.desktop.connection[discovery] : null;
+  const nativeBackupPath = desktop?.phase === "ready" ? desktop.info.backupDir : undefined;
 
   return (
     <div className="app-shell">
@@ -242,6 +252,11 @@ function AppShell({ desktop }: { readonly desktop?: DesktopState }) {
                 })
               )}
             </div>
+            {onRefreshDevices && (
+              <Button variant="subtle" size="sm" disabled={refreshingDevices} onClick={onRefreshDevices}>
+                {refreshingDevices ? t.desktop.refreshing : t.desktop.refresh}
+              </Button>
+            )}
           </div>
 
           <nav aria-label={t.nav.workspaceSection}>
@@ -273,34 +288,23 @@ function AppShell({ desktop }: { readonly desktop?: DesktopState }) {
         </aside>
 
         <main id="main-stage" className="main-stage" tabIndex={-1}>
-          {desktop && deviceTab && (
-            <div className="stage-inner">
-              <div className="page-header">
-                <h1 className="page-title">{t.nav[activeTab]}</h1>
-              </div>
-              <section className="panel" role="status">
-                <h2 className="panel-title">{desktopTitle}</h2>
-                {desktop.phase === "ready" && (
-                  <p>{t.desktop.serviceLabel} {t.desktop.appleService[desktop.info.appleService]}</p>
-                )}
-              </section>
-            </div>
-          )}
-          {!desktop && activeTab === "overview" && (
+          {activeTab === "overview" && (
             <OverviewView
               device={selectedDevice}
+              discoveryMessage={desktopTitle ?? undefined}
+              native={!!desktop}
               onNavigate={setActiveTab}
               onNotifyError={handleNotifyError}
             />
           )}
-          {!desktop && activeTab === "diagnostics" && (
+          {activeTab === "diagnostics" && (
             <DiagnosticsView device={selectedDevice} onToast={pushToast} />
           )}
-          {!desktop && activeTab === "backups" && (
+          {activeTab === "backups" && (
             <BackupsView
               device={selectedDevice}
-              backupDir={backupDir}
-              onChangeBackupDir={setBackupDir}
+              backupDir={desktop ? nativeBackupPath ?? t.desktop.status.loading : backupDir}
+              onChangeBackupDir={desktop ? undefined : setBackupDir}
             />
           )}
           {activeTab === "settings" && (
@@ -317,15 +321,16 @@ function AppShell({ desktop }: { readonly desktop?: DesktopState }) {
 
       <footer className="statusbar">
         <div className="statusbar-group">
-          <span>
+          {!desktop && <span>
             {t.app.statusContract}: <span className="mono">{snapshot.contractVersion}</span>
-          </span>
-          {!desktop && <span className="tabular">
-            {t.app.statusDevices}: {snapshot.devices.length}
           </span>}
-          {!desktop && <span className="tabular">
+          {desktopTitle && <span role="status">{desktopTitle}</span>}
+          {(!desktop || discovery === "ready") && <span className="tabular">
+            {t.app.statusDevices}: {connectedCount}
+          </span>}
+          <span className="tabular">
             {t.app.statusActiveTasks}: {activeTaskCount}
-          </span>}
+          </span>
         </div>
         <div className="statusbar-group">
           <span className="mono tabular">
@@ -343,20 +348,21 @@ export function App({
   backend,
   simulation,
   desktop,
+  onRefreshDevices,
+  refreshingDevices,
   initialLocale,
   initialTheme,
 }: {
   readonly backend: AeiouBackend;
   readonly simulation?: SimulationController;
-  readonly desktop?: DesktopState;
   readonly initialLocale?: Locale;
   readonly initialTheme?: ThemePreference;
-}) {
+} & DesktopProps) {
   return (
     <ThemeProvider initialTheme={initialTheme}>
       <I18nProvider initialLocale={initialLocale}>
         <BackendProvider backend={backend} simulation={simulation}>
-          <AppShell desktop={desktop} />
+          <AppShell desktop={desktop} onRefreshDevices={onRefreshDevices} refreshingDevices={refreshingDevices} />
         </BackendProvider>
       </I18nProvider>
     </ThemeProvider>

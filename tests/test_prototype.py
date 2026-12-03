@@ -90,8 +90,8 @@ def block(event, args):
         raise RuntimeError(event)
 
 sys.addaudithook(block)
-sys.argv = ["src", "simulate"]
-runpy.run_path("src", run_name="__main__")
+sys.argv = ["prototype", "simulate"]
+runpy.run_path("prototype", run_name="__main__")
 '''
         process = subprocess.run(
             [sys.executable, "-B", "-c", guard],
@@ -181,7 +181,7 @@ class WindowsUsbTests(unittest.TestCase):
 class LayoutTests(unittest.TestCase):
     def test_source_layout_is_relative_to_entry_point(self):
         process = subprocess.run(
-            [sys.executable, "-B", os.fspath(ROOT / "src"), "layout"],
+            [sys.executable, "-B", os.fspath(ROOT / "prototype"), "layout"],
             cwd=ROOT / "tests",
             capture_output=True,
             text=True,

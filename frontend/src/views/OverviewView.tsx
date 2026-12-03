@@ -23,10 +23,14 @@ const ACTIVE_STATES = new Set(["preparing", "transferring", "committing", "verif
 
 export function OverviewView({
   device,
+  discoveryMessage,
+  native,
   onNavigate,
   onNotifyError,
 }: {
   readonly device?: DeviceSnapshot;
+  readonly discoveryMessage?: string;
+  readonly native?: boolean;
   readonly onNavigate: (tab: "diagnostics" | "backups") => void;
   readonly onNotifyError: (code: BackendErrorCode) => void;
 }) {
@@ -56,9 +60,9 @@ export function OverviewView({
           >
             <DeviceIcon size={28} />
           </div>
-          <h2 style={{ margin: "0 0 8px", fontSize: 17 }}>{t.device.noDevicesTitle}</h2>
+          <h2 style={{ margin: "0 0 8px", fontSize: 17 }}>{discoveryMessage ?? t.device.noDevicesTitle}</h2>
           <p style={{ margin: "0 auto", maxWidth: 460, color: "var(--ink-secondary)", lineHeight: 1.6 }}>
-            {t.device.noDevicesBody}
+            {native ? t.desktop.connectHelp : t.device.noDevicesBody}
           </p>
         </div>
       </div>
@@ -67,7 +71,7 @@ export function OverviewView({
 
   const deviceTasks = snapshot.backups.filter((task) => task.deviceId === device.id);
   const latestTask: BackupTask | undefined = deviceTasks[deviceTasks.length - 1];
-  const hasActiveTask = deviceTasks.some((task) => ACTIVE_STATES.has(task.state));
+  const hasActiveTask = (native ? snapshot.backups : deviceTasks).some((task) => ACTIVE_STATES.has(task.state));
 
   const canFull = device.backupModes.includes("full") && !hasActiveTask;
   const canIncremental = device.backupModes.includes("incremental") && !hasActiveTask;
@@ -75,11 +79,14 @@ export function OverviewView({
   const disabledReason =
     device.connection === "disconnected"
       ? t.device.disabledReason.disconnected
-      : device.trust !== "trusted"
+      : device.trust === "locked"
+        ? t.backups.errors.device_locked
+        : device.trust !== "trusted"
         ? t.device.disabledReason.trustRequired
         : hasActiveTask
           ? t.device.disabledReason.taskInProgress
-          : null;
+          : device.backupModes.length === 0 ? t.backups.errors.operation_unavailable
+            : native && !canIncremental ? t.backups.errors.backup_base_missing : null;
 
   const triggerBackup = async (mode: BackupMode) => {
     const result = await startBackup({ deviceId: device.id, mode });
@@ -155,7 +162,7 @@ export function OverviewView({
           <div>
             <div style={{ fontWeight: 650 }}>{t.device.trustPromptTitle}</div>
             <div style={{ fontSize: 13, color: "var(--ink-secondary)", marginTop: 3 }}>
-              {t.device.trustPromptBody}
+              {native ? t.desktop.trustHelp : t.device.trustPromptBody}
             </div>
           </div>
         </div>

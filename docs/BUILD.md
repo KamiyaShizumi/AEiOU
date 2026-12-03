@@ -8,13 +8,21 @@ python -B -m scripts.build_desktop
 
 在项目根目录的 Windows 桌面会话运行。需要 Windows x64、Node 24 和已按 `frontend/package-lock.json` 准备的依赖、Rust x64 MSVC、Visual Studio C++ Build Tools 和 WebView2 Runtime。本机通过用户 PATH 使用 Rustup 的共享版本 shared-msvc-1.100.1，内容为官方 Rust 1.100.1 x64 MSVC。新设备用 Rustup 准备同目标的版本，从 Visual Studio 开发命令行核对 cargo -V、rustc -vV 和 Windows SDK，再运行上述构建。
 
+构建脚本为 `ios-core` 的传递依赖 AWS-LC 应用 MSVC C11、UTF-8 及其包内汇编选项，并绕过该依赖在长路径下编译失败的可选抖动熵模块。AEiOU 的设备 TLS 显式选用 rustls 的 ring 提供程序。
+
 旧项目目录保留离线 Cargo 下载缓存，但编译器改由共享安装提供。npm 使用账户原生下载缓存，node_modules 和 Cargo 输出仍留在项目内，按锁文件验证。运行依赖使用设备的 WebView2。此设备的旧 Cargo 缓存按原项目源地址组织。离线复验可设 CARGO_NET_OFFLINE=true，再运行 python -B .work/crates-https-build.py，让已有的本机辅助脚本为该进程选中原缓存。新设备按锁文件准备依赖。
 
 原生版单独构建前端资源并嵌入 Tauri。它与 Python 技术原型共用本地版本计数器，使用同一个四段版本及 UTC 编译周。构建时把相同版本的四段数值分别写入关于页和 Windows 固定版本资源。通过 WebView2 IPC 冒烟检查后，仅替换开发目录里的对应构建文件。数据和 WebView2 配置位于 EXE 同级的 `data/`。设备通信和备份能力按各自里程碑验证。
 
 开发产物位于 `.work/AEiOU-Unpack-x64/`，包含 `AEiOU.exe`、`build.json` 和 `LICENSE`。清单记录提交、版本、编译周和 EXE 的 SHA-256。Windows 10 22H2 主机预验收覆盖中文及空格路径、WebView2 加载、原生状态查询和随包数据目录。受限构建沙箱内曾停在窗口创建阶段，启动检查应在能运行 WebView2 的桌面会话执行。
 
-Tauri 开发构建采用 A01，正式安装器与卸载器仍按下文验收。浏览器模拟入口见 [前端交接](ANTIGRAVITY.md)。 [Tauri 安装与构建前置条件](https://v2.tauri.app/start/prerequisites/)
+Tauri 开发构建采用 A01，正式安装器与卸载器仍按下文验收。浏览器模拟入口见 [开发与测试](DEVELOPMENT.md)。 [Tauri 安装与构建前置条件](https://v2.tauri.app/start/prerequisites/)
+
+## 私有预发行
+
+从干净的 Git 提交构建并执行 `python -B -m scripts.package_release`。脚本核对 EXE 的四段版本、SHA-256 和提交，生成带许可证的 Unpack ZIP 与 `SHA256SUMS.txt`，输出到 `.work/release/`。私有 Release 标题与 tag 使用清单中的完整版本。GitHub 在同一 tag 提供对应源码，Windows、Apple 驱动和 WebView2 由设备环境提供。
+
+运行开发包时，`data/backups/` 保存已验收的备份以及取消或中断后保留的 `.incomplete-*`。增量备份先复制基备份再由设备更新，因此磁盘需要容纳独立副本。当前备份检查覆盖非加密的状态元数据、SQLite 清单及数据文件的存在性。恢复、加密及外部备份目录待后续开发。
 
 ## Phase 0 可验证构建
 
