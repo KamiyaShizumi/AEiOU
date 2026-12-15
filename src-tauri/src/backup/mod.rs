@@ -13,6 +13,7 @@ pub(crate) mod encrypted;
 pub(crate) mod notes;
 pub(crate) mod messages;
 pub(crate) mod calls;
+pub(crate) mod calendar;
 mod content;
 
 use std::io;

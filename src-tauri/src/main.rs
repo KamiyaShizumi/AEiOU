@@ -302,6 +302,8 @@ fn main() {
             backup::messages::export_backup_message_attachments,
             backup::messages::export_backup_messages,
             backup::calls::backup_calls_page,
+            backup::calendar::backup_calendar_page,
+            backup::calendar::export_backup_calendar,
             backup::calls::export_backup_calls,
             backup::notes::read_backup_notes,
             backup::encrypted::choose_encrypted_backup,

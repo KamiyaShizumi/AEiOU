@@ -10,6 +10,8 @@ python -B -m scripts.build_desktop
 
 构建脚本为 `ios-core` 的传递依赖 AWS-LC 应用 MSVC C11、UTF-8 及其包内汇编选项，并绕过该依赖在长路径下编译失败的可选抖动熵模块。AEiOU 的设备 TLS 显式选用 rustls 的 ring 提供程序。
 
+备份日历使用锁定的 Jiff 0.2.46、jiff-core 0.1.8、jiff-tzdb-platform 0.1.3 和 jiff-tzdb 0.1.10。Windows 从编译时带入的时区数据解析已知 IANA 时区，无需联网查询。各 crate 声明 Unlicense 或 MIT，本构建保留 MIT 声明。 [Jiff 项目](https://github.com/BurntSushi/jiff) / [MIT 声明](third-party/JIFF-LICENSE-MIT)
+
 旧项目目录保留离线 Cargo 下载缓存，但编译器改由共享安装提供。npm 使用账户原生下载缓存，node_modules 和 Cargo 输出仍留在项目内，按锁文件验证。运行依赖使用设备的 WebView2。此设备的旧 Cargo 缓存按原项目源地址组织。离线复验可设 CARGO_NET_OFFLINE=true，再运行 python -B .work/crates-https-build.py，让已有的本机辅助脚本为该进程选中原缓存。新设备按锁文件准备依赖。
 
 原生版单独构建前端资源并嵌入 Tauri。它与 Python 技术原型共用本地版本计数器，使用同一个四段版本及 UTC 编译周。构建时把相同版本的四段数值分别写入关于页和 Windows 固定版本资源。通过 WebView2 IPC 冒烟检查后，仅替换开发目录里的对应构建文件。数据和 WebView2 配置位于 EXE 同级的 `data/`。设备通信和备份能力按各自里程碑验证。

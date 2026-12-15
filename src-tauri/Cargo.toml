@@ -1,6 +1,6 @@
 [package]
 name = "aeiou"
-version = "0.6.0"
+version = "0.7.0"
 edition = "2024"
 license = "GPL-3.0-or-later"
 
@@ -8,6 +8,7 @@ license = "GPL-3.0-or-later"
 tauri-build = "=2.8.0"
 
 [dependencies]
+jiff = { version = "=0.2.46", default-features = false, features = ["std", "tzdb-bundle-platform"] }
 ios-core = { version = "=0.1.18", default-features = false, features = ["afc", "notificationproxy"] }
 plist = { version = "=1.10.5", features = ["enable_unstable_features_that_may_break_with_minor_version_bumps"] }
 png = "=0.18.1"

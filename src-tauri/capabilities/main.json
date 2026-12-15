@@ -35,6 +35,8 @@
     "allow-export-backup-message-attachments",
     "allow-export-backup-messages",
     "allow-backup-calls-page",
+    "allow-backup-calendar-page",
+    "allow-export-backup-calendar",
     "allow-export-backup-calls",
     "allow-read-backup-notes",
     "allow-choose-encrypted-backup",

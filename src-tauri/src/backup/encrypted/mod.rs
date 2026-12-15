@@ -459,6 +459,18 @@ impl EncryptedBackups {
         max_bytes: u64,
         action: impl FnOnce(&rusqlite::Connection) -> Result<T, super::content::Error>,
     ) -> Result<T, super::content::Error> {
+        self.read_encrypted_snapshot_sqlite(token, domain, relative_path, max_bytes, false, action)
+    }
+
+    pub(super) fn read_encrypted_snapshot_sqlite<T>(
+        &self,
+        token: Uuid,
+        domain: &str,
+        relative_path: &str,
+        max_bytes: u64,
+        allow_checkpointed_wal: bool,
+        action: impl FnOnce(&rusqlite::Connection) -> Result<T, super::content::Error>,
+    ) -> Result<T, super::content::Error> {
         use super::content::Error as ContentError;
         let (id, record) = self.read_library(token, |db| {
             for suffix in ["-wal", "-journal", "-shm"] {
@@ -512,6 +524,11 @@ impl EncryptedBackups {
         cipher_size(&file, plan.bytes as u64).map_err(|_| ContentError::Damaged)?;
         let mut bytes = Zeroizing::new(Vec::with_capacity(plan.bytes));
         stream_original(&file, &plan, &mut *bytes, &|| false).map_err(|_| ContentError::Damaged)?;
+        // SQLite cannot deserialize a WAL header. No sidecar was present in the manifest.
+        // Normalize only the authenticated, in-memory snapshot copy before SQLite opens it.
+        if allow_checkpointed_wal && bytes.starts_with(b"SQLite format 3\0") && bytes.get(18..20) == Some(&[2, 2]) {
+            bytes[18..20].copy_from_slice(&[1, 1]);
+        }
         format::with_manifest(&mut bytes, false, |conn| {
             let ok = conn
                 .query_row("PRAGMA quick_check(1)", [], |row| row.get::<_, String>(0))

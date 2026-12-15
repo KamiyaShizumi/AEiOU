@@ -20,9 +20,10 @@ dependencies = [
 
 [[package]]
 name = "aeiou"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
  "ios-core",
+ "jiff 0.2.46",
  "plist",
  "png",
  "ring",

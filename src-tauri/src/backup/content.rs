@@ -62,6 +62,12 @@ pub(super) fn database(
 pub(super) fn open_readonly_sqlite(
     root: &Destination, domain: &str, relative: &str, limit: u64,
 ) -> Result<(Connection, Payload), Error> {
+    open_snapshot_sqlite(root, domain, relative, limit, false)
+}
+
+pub(super) fn open_snapshot_sqlite(
+    root: &Destination, domain: &str, relative: &str, limit: u64, allow_checkpointed_wal: bool,
+) -> Result<(Connection, Payload), Error> {
     let id = extract::manifest_id(root, domain, relative).map_err(|_| Error::Damaged)?.ok_or(Error::Missing)?;
     for suffix in ["-wal", "-journal", "-shm"] {
         if extract::manifest_id(root, domain, &format!("{relative}{suffix}"))
@@ -81,7 +87,9 @@ pub(super) fn open_readonly_sqlite(
     let mut header = [0u8; 100];
     payload.file.read_exact(&mut header).map_err(|_| Error::Damaged)?;
     if !header.starts_with(b"SQLite format 3\0") { return Err(Error::Damaged); }
-    if header[18..20] != [1, 1] { return Err(Error::Unsupported); }
+    if header[18..20] != [1, 1] && !(allow_checkpointed_wal && header[18..20] == [2, 2]) {
+        return Err(Error::Unsupported);
+    }
     let raw_page = u16::from_be_bytes([header[16], header[17]]) as u64;
     let page_size = if raw_page == 1 { 65_536 } else { raw_page };
     if !(512..=65_536).contains(&page_size) || !page_size.is_power_of_two() {

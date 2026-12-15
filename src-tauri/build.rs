@@ -34,6 +34,8 @@ fn main() {
         "export_backup_message_attachments",
         "export_backup_messages",
         "backup_calls_page",
+        "backup_calendar_page",
+        "export_backup_calendar",
         "export_backup_calls",
         "read_backup_notes",
         "choose_encrypted_backup",

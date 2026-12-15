@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-backup-calendar-page"
+description = "Enables the backup_calendar_page command without any pre-configured scope."
+commands.allow = ["backup_calendar_page"]
+
+[[permission]]
+identifier = "deny-backup-calendar-page"
+description = "Denies the backup_calendar_page command without any pre-configured scope."
+commands.deny = ["backup_calendar_page"]

@@ -2,6 +2,7 @@
 
 import { BackupContacts } from "./BackupContacts.tsx";
 import { BackupLibrary, VoiceMemos, voiceMemoTitle } from "./BackupLibrary.tsx";
+import { BackupCalendar, calendarTitle } from "./BackupCalendar.tsx";
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import type {
@@ -37,7 +38,7 @@ function OpenBackupFolder() {
   const [token, setToken] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [exporting, setExporting] = useState(false);
-  const [voice, setVoice] = useState(false);
+  const [view, setView] = useState<"files" | "voice" | "calendar">("files");
   const [error, setError] = useState<string>();
 
   useEffect(() => () => {
@@ -50,7 +51,7 @@ function OpenBackupFolder() {
     setError(undefined);
     try {
       const id = await invoke<string | null>("open_plain_backup_library", { simplifiedChinese: locale === "zh-CN" });
-      if (id) { setVoice(false); setToken(id); }
+      if (id) { setView("files"); setToken(id); }
     } catch (reason) {
       setError(reason === "encrypted" ? labels.encrypted
         : reason === "busy" ? t.backups.inspection.busy : labels.folderFailed);
@@ -68,14 +69,19 @@ function OpenBackupFolder() {
         <BackupCalls key={token + "calls"} token={token} encrypted={false} disabled={busy || exporting} onBusyChange={setExporting} />
         <BackupNotes key={token + "notes"} token={token} disabled={busy || exporting} />
         <div className="filter-row">
-          <Button variant="quiet" aria-pressed={voice} disabled={busy || exporting} onClick={() => setVoice(value => !value)}>
+          <Button variant="quiet" aria-pressed={view === "voice"} disabled={busy || exporting}
+            onClick={() => setView(view === "voice" ? "files" : "voice")}>
             {voiceMemoTitle(locale === "zh-CN")}
           </Button>
+          <Button variant="quiet" aria-pressed={view === "calendar"} disabled={busy || exporting}
+            onClick={() => setView(view === "calendar" ? "files" : "calendar")}>
+            {calendarTitle(locale === "zh-CN")}
+          </Button>
         </div>
-        {voice
-          ? <VoiceMemos key={token} token={token} encrypted={false} disabled={busy} onBusyChange={setExporting} />
-          : <BackupLibrary key={token} token={token} tableLabel={labels.openFolder} encrypted={false}
-            disabled={busy} onBusyChange={setExporting} />}
+        {view === "voice" && <VoiceMemos key={token} token={token} encrypted={false} disabled={busy} onBusyChange={setExporting} />}
+        {view === "calendar" && <BackupCalendar key={token} token={token} encrypted={false} disabled={busy} onBusyChange={setExporting} />}
+        {view === "files" && <BackupLibrary key={token} token={token} tableLabel={labels.openFolder} encrypted={false}
+          disabled={busy} onBusyChange={setExporting} />}
       </>}
     </div>
   );

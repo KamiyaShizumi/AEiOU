@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { BackupLibrary, VoiceMemos, voiceMemoTitle } from "./BackupLibrary.tsx";
+import { BackupCalendar, calendarTitle } from "./BackupCalendar.tsx";
 import { BackupAlbumBrowser } from "./BackupAlbumBrowser.tsx";
 import { BackupContacts } from "./BackupContacts.tsx";
 import { BackupMessages } from "./BackupMessages.tsx";
@@ -12,7 +13,7 @@ import { workflowCopy } from "../i18n/workflows.ts";
 import { Button } from "../ui/Button.tsx";
 
 interface Listing { entries: { domain: string; path: string; save: boolean }[]; limited: boolean }
-type EncryptedTab = "files" | "albums" | "contacts" | "messages" | "calls" | "voice";
+type EncryptedTab = "files" | "albums" | "contacts" | "messages" | "calls" | "voice" | "calendar";
 
 export function EncryptedBackup() {
   const { locale } = useI18n();
@@ -142,6 +143,8 @@ export function EncryptedBackup() {
               disabled={Boolean(busy) || batchBusy} onClick={() => setActiveTab("calls")}>{labels.tabs.calls}</Button>
             <Button variant={activeTab === "voice" ? "primary" : "quiet"} aria-pressed={activeTab === "voice"}
               disabled={Boolean(busy) || batchBusy} onClick={() => setActiveTab("voice")}>{voiceMemoTitle(locale === "zh-CN")}</Button>
+            <Button variant={activeTab === "calendar" ? "primary" : "quiet"} aria-pressed={activeTab === "calendar"}
+              disabled={Boolean(busy) || batchBusy} onClick={() => setActiveTab("calendar")}>{calendarTitle(locale === "zh-CN")}</Button>
           </div>
           <p className="page-sub">{labels.plaintext}</p>
           {token.current && activeTab === "files" && (
@@ -169,6 +172,9 @@ export function EncryptedBackup() {
           )}
           {token.current && activeTab === "voice" && (
             <VoiceMemos token={token.current} encrypted disabled={Boolean(busy)} onBusyChange={setBatchBusy} />
+          )}
+          {token.current && activeTab === "calendar" && (
+            <BackupCalendar token={token.current} encrypted disabled={Boolean(busy)} onBusyChange={setBatchBusy} />
           )}
         </>
       )}

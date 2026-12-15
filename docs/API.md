@@ -55,6 +55,10 @@ Live Photo 核对支持 JPEG 和采用 HEVC 品牌的 HEIC。HEIC 的 EXIF 项�
 
 `read_backup_voice_memo(token, encrypted, id)` 从已打开备份的 `voice_memos` 清单项返回最多 16 MiB 的 M4A 数据。锁定、缺失、损坏与超出试听上限分别反馈。单项和批量导出沿用 `export_backup_library` 的原件复制与校验。
 
+`backup_calendar_page(token, encrypted, filter, page)` 读取已选本地备份的 `HomeDomain/Library/Calendar/Calendar.sqlitedb`。按日历和事件跨度筛选，重复系列按存储的首场计算。日期筛选使用日历事件中可确认的日期。
+
+`export_backup_calendar(token, encrypted, ids, simplifiedChinese)` 将一至 500 个受支持的事件写入用户选择的新 ICS。会话失效、任一选中规则不支持或已有目标文件时停止保存。ICS 只含事件必要字段、用户的标题与描述、生成的 UID。 [RFC 5545](https://www.rfc-editor.org/rfc/rfc5545)
+
 `list_backup_albums(token)` / `list_backup_album_members(token, album)` 从用户已经选择的未加密备份读取已识别的 `Photos.sqlite` 自建相册关系，限 100 个相册、每相册 200 个成员。 `preview_backup_album_member(token, album, member)` 只通过清单访问经过成员关系验证的静态原件，最大输入 6 MiB，复用 WIC 返回 PNG。
 
 `read_backup_notes(token)` 读取选定的未加密备份中受支持的 `NoteStore.sqlite`，返回至多 200 条备忘录索引记录。可用字段为标题、文件夹、修改时间与摘要。独立保护条目的标题、文件夹与摘要不进入响应。当前不解析富文本正文和附件。
