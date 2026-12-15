@@ -1,61 +1,71 @@
-# AEiOU
+<p align="center">
+  <img src="art/icons/AEiOU.png" width="96" height="96" alt="AEiOU 图标">
+</p>
 
-AEiOU 是采用 GPL-3.0-or-later 的开源 iOS 和 iPadOS 设备管理桌面应用项目。核心目标是可靠、快速的本地备份与恢复，以及有明确数据来源的设备诊断。应用默认离线。开发构建采用便携方式，正式 Windows 二进制采用带专用卸载入口的安装包。
+<h1 align="center">AEiOU</h1>
 
-正式名称为 **AEiOU**，第三个字母 `i` 小写。
+<p align="center">
+  <strong>简体中文</strong> / <a href="README.en.md" lang="en">English</a>
+</p>
 
-## 从这里开始
+<p align="center">
+  <strong>把 iPhone 或 iPad 备份到 Windows 电脑。</strong><br>
+  通过 USB 连接设备，查看型号、系统版本和电量，回看历次备份。
+</p>
 
-| 文件 | 用途 |
+<p align="center">
+  <img src="https://img.shields.io/badge/Windows-x64-0078D4?style=flat-square" alt="Windows x64">
+  <img src="https://img.shields.io/badge/USB-iPhone_%7C_iPad-357763?style=flat-square" alt="USB: iPhone / iPad">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0--or--later-4B5563?style=flat-square" alt="GPL-3.0-or-later"></a>
+</p>
+
+<p align="center">
+  <a href="#第一次备份"><strong>第一次备份</strong></a> &nbsp;/&nbsp;
+  <a href="#开发预览">开发预览</a> &nbsp;/&nbsp;
+  <a href="#从源码构建">从源码构建</a> &nbsp;/&nbsp;
+  <a href="https://github.com/KamiyaShizumi/AEiOU/releases">版本记录</a>
+</p>
+
+## 第一次备份
+
+[Windows 预览版 0.0.0.013](https://github.com/KamiyaShizumi/AEiOU/releases/tag/0.0.0.013) 支持通过 USB 创建未加密的本地备份。电脑上需要 Apple 移动设备服务和 WebView2。
+
+1. **连接设备。** 用 USB 数据线连接并解锁 iPhone 或 iPad。首次连接时，通过 Windows 上的「Apple 设备」或 iTunes 配对，在手机或平板上点 **信任**。
+2. **选中设备。** 打开 AEiOU，点 **刷新设备**，在概览中核对型号和系统版本。
+3. **开始完整备份。** 在备份页面选择 **完整备份**。进度和检查结果会显示在任务记录里。
+
+同一台设备下次备份时，可以选 **增量备份**。AEiOU 会复制上次的备份，再把变化写入新副本。这样能保留两个时间点的备份，磁盘上需要容得下两份数据。
+
+## 开发预览
+
+[0.7.0.005 Windows x64 安装包](https://github.com/KamiyaShizumi/AEiOU/releases/tag/0.7.0.005)增加了备份日历浏览和 ICS 导出。加密与未加密的合成备份都已通过 Windows 日历导出测试；真实设备和备份仍待扩大验证。
+
+| 用途 | 操作 |
 | --- | --- |
-| [INST.md](INST.md) | Phase 0 启动指令、职责分工和当前授权范围 |
-| [SPEC.md](SPEC.md) | 产品与工程规范、平台要求、安全要求和验收标准 |
-| [AGENTS.md](AGENTS.md) | 在本目录继续工作的协作入口 |
-| [开发与测试](docs/DEVELOPMENT.md) | 源码导航、浏览器模拟和回归命令 |
-| [文档索引](docs/README.md) | 接口、构建、研究与历史 |
+| 浏览备份日历 | 按日期筛选事件，将一条或多条可导出的事件保存为 ICS 文件。 |
+| 找回一段录音 | 按文件名搜索语音备忘录，试听后单独保存，或勾选多条导出 M4A 原件。 |
+| 整理相册 | 打开相册预览照片，跨页选择要保留的原件，一次导出。 |
+| 查找消息和联系人 | 浏览消息、附件和通话记录，按号码或邮箱搜索联系人，导出 vCard 或 CSV。 |
+| 核对主屏幕 | 对照 Dock、主屏幕分页和文件夹布局，在已安装应用列表里查名称、版本和 Bundle ID。 |
+| 检查 USB 连接 | 对照本次协商速率和设备支持的速率，查看系统识别出的端口类型。 |
 
-## 当前状态
+查看加密备份时，用创建备份时的密码解锁。导出的原件以明文保存，建议选择受保护的目录。
 
-桌面工程使用 Tauri 2、Rust、React 和 TypeScript。独立的 Python CLI 保存在 `prototype/`。版本和开发包见 [私有仓库 Releases](https://github.com/KamiyaShizumi/AEiOU/releases)。 [共享交接](docs/HANDOFF.md)
+## 从源码构建
 
-## 构建和运行
-
-在 Windows 10 或 11 x64 的项目根目录，从已安装 Node 和锁定的前端依赖启动构建。原生构建使用 Rust/Cargo MSVC 工具链、Visual Studio C++ Build Tools 和 WebView2 Runtime。
+在 Windows x64 上按[构建指南](docs/BUILD.md)准备 Python、Node.js 24、Rust MSVC、Visual Studio C++ Build Tools 和 WebView2。在仓库根目录运行：
 
 ```powershell
+npm.cmd --prefix frontend ci
 python -B -m scripts.build_desktop
 ```
 
-本地审计可直接运行 `build/AEiOU-Unpack-x64/AEiOU.exe`。同目录保留构建清单和许可证。设备发现使用已安装的 Apple Mobile Device Service。建立设备信任后，概要显示读到的整机序列号，详情列出设备返回的部件信息及来源。保修到期日以 Apple 的设备设置或官方网站为准。备份管理支持预览版的非加密完整备份、基于同设备历史的增量备份和本地历史。 [使用与构建](docs/BUILD.md) / [接口](docs/API.md)
+启动构建目录中的 `AEiOU.exe`。想先看看界面，可以运行 `npm.cmd --prefix frontend run dev`，在浏览器里用模拟设备体验连接、断开和备份流程。
 
-### Python 技术原型
+[文档索引](docs/README.md) / [开发与测试](docs/DEVELOPMENT.md) / [接口与原型](docs/API.md) / [产品规范](SPEC.md) / [应用图标](art/icons/README.md)
 
-在本目录的 PowerShell 中执行。原型使用 Python 3.11 或以上提供的标准库。本轮实测环境为 Windows 10 22H2 x64 和 Python 3.13.3。
+## 许可
 
-```powershell
-python -B scripts/build_prototype.py
-python -B .work/AEiOU.pyz --version
-python -B .work/AEiOU.pyz host
-python -B .work/AEiOU.pyz layout
-python -B .work/AEiOU.pyz simulate
-python -B .work/AEiOU.pyz simulate --backup-result failed
-python -B .work/AEiOU.pyz simulate --backup-result cancelled
-$env:PYTHONPATH = (Resolve-Path -LiteralPath prototype).Path
-python -B -m unittest discover -s tests -v
-```
+Copyright (C) 2026 [KamiyaShizumi](https://github.com/KamiyaShizumi)。AEiOU 采用 [GNU GPL 第 3 版或任意后续版本](LICENSE)（`GPL-3.0-or-later`）。
 
-模拟命令返回合成 JSON 事件。真实 USB 发现获得授权后，可以使用 `windows-usb --product-id` 并传入四位十六进制 Product ID。该命令统计 Windows PnP 中匹配的 Apple USB 候选。 [原型接口](docs/API.md)
-
-## Phase 0 范围
-
-- 以 Windows 10 22H2 x86-64 为首要实测基准，核查 Windows 11 x86-64 兼容性。macOS 支持留待后续阶段。
-- 检查协作与开发环境，审计参考项目和依赖，比较候选技术栈，再验证 Windows 上的设备发现、信任状态、只读诊断、断开重连和离线运行。
-- 研究完整、增量和加密备份的格式、完整性与性能，以及恢复条件。USB 供电诊断分别验证实测功率、USB PD 协商值和电池净功率。
-- 验证便携部署、安全边界与网络限制，维护接口契约、模拟后端和正式前端。
-- 真实设备测试须先明确授权的设备与操作。Phase 0 的执行顺序和交付清单见 [SPEC.md 第 14 节](SPEC.md)。
-
-## 许可证
-
-Copyright (C) 2026 KamiyaShizumi。AEiOU 以 GNU 通用公共许可证第 3 版或任何后续版本授权。第三方组件沿用各自的版权和许可。 [项目署名](COPYRIGHT) / [许可证全文](LICENSE) / [开发者主页](https://github.com/KamiyaShizumi)
-
-[共享交接](docs/HANDOFF.md) / [上游审计](docs/research/UPSTREAMS.md) / [构建与安装研究](docs/BUILD.md) / [正式图标](art/icons/README.md)
+[版权声明](COPYRIGHT)
