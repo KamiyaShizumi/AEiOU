@@ -20,10 +20,12 @@ dependencies = [
 
 [[package]]
 name = "aeiou"
-version = "0.0.0"
+version = "0.6.0"
 dependencies = [
  "ios-core",
  "plist",
+ "png",
+ "ring",
  "rusqlite",
  "rustls",
  "serde",
@@ -34,6 +36,7 @@ dependencies = [
  "tokio",
  "tokio-rustls",
  "uuid",
+ "windows",
  "windows-sys 0.61.2",
  "zeroize",
 ]

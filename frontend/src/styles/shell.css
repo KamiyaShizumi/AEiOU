@@ -1,0 +1,346 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
+.shell {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) 28px;
+  grid-template-areas:
+    "rail main"
+    "foot foot";
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+.shell-rail {
+  grid-area: rail;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 14px 14px;
+  background: var(--paper-rail);
+  border-right: 1px solid var(--rule);
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.rail-top {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.rail-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 6px;
+}
+
+.rail-logo {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.rail-title {
+  font-family: var(--font-display);
+  font-size: var(--text-18);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.rail-group-label {
+  font-size: var(--text-12);
+  color: var(--ink-muted);
+  padding: 0 8px 6px;
+}
+
+.rail-devices {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rail-device-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  text-align: left;
+  cursor: pointer;
+}
+
+.rail-device-btn:hover {
+  background: rgba(110, 102, 91, 0.08);
+}
+
+.rail-device-btn.is-selected {
+  background: var(--sheet);
+  border-color: var(--rule);
+}
+
+.rail-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.rail-dot.is-trusted {
+  background: var(--aqua);
+}
+
+.rail-dot.is-pending {
+  background: var(--warn);
+}
+
+.rail-dot.is-disconnected {
+  background: var(--danger);
+}
+
+.rail-device-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-13);
+  font-weight: 600;
+}
+
+.rail-device-battery {
+  font-size: var(--text-12);
+  color: var(--ink-muted);
+}
+
+.rail-empty {
+  padding: 8px 10px;
+  font-size: var(--text-13);
+  color: var(--ink-muted);
+}
+
+.rail-refresh {
+  margin-top: 8px;
+  padding: 0 2px;
+}
+
+.rail-divider {
+  height: 1px;
+  background: var(--rule);
+  margin: 4px 6px;
+}
+
+.rail-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rail-nav-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+}
+
+.rail-nav-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-control);
+  text-align: left;
+  font-size: var(--text-14);
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.rail-nav-btn:hover {
+  color: var(--ink);
+  background: rgba(110, 102, 91, 0.08);
+}
+
+.rail-nav-btn.is-selected {
+  color: var(--ink);
+  font-weight: 600;
+  background: var(--sheet);
+}
+
+.rail-nav-btn.is-selected::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  bottom: 7px;
+  width: 2.5px;
+  border-radius: 2px;
+  background: var(--cobalt);
+}
+
+.rail-nav-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rail-badge {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: var(--text-12);
+  background: var(--tint-cobalt);
+  color: var(--cobalt);
+}
+
+.shell-main {
+  grid-area: main;
+  overflow-y: auto;
+  min-width: 0;
+  min-height: 0;
+  padding: 28px 40px 48px;
+}
+
+.shell-main:focus {
+  outline: none;
+}
+
+.page-container {
+  max-width: 1080px;
+  margin: 0;
+}
+
+.sim-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 10px 14px;
+  margin-bottom: 24px;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-control);
+  font-size: var(--text-13);
+}
+
+.sim-tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--tint-warn);
+  color: var(--warn);
+  font-weight: 600;
+  font-size: var(--text-12);
+}
+
+.sim-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sim-label {
+  color: var(--ink-muted);
+}
+
+.shell-foot {
+  grid-area: foot;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 18px;
+  background: var(--paper-rail);
+  border-top: 1px solid var(--rule);
+  font-size: var(--text-12);
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.foot-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.foot-sep {
+  width: 1px;
+  height: 12px;
+  background: var(--rule);
+}
+
+@media (max-width: 899px) {
+  .shell {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+
+  .shell-rail {
+    padding: 16px 10px 12px;
+    align-items: center;
+  }
+
+  .rail-top,
+  .rail-nav-bottom {
+    width: 100%;
+    align-items: center;
+  }
+
+  .rail-brand {
+    justify-content: center;
+    padding: 2px 0;
+  }
+
+  .rail-title,
+  .rail-group-label,
+  .rail-device-name,
+  .rail-device-battery,
+  .rail-nav-label,
+  .rail-badge,
+  .rail-empty {
+    display: none;
+  }
+
+  .rail-device-btn,
+  .rail-nav-btn {
+    justify-content: center;
+    padding: 9px 0;
+    width: 44px;
+  }
+
+  .rail-device-btn[data-tooltip]:hover::after,
+  .rail-device-btn[data-tooltip]:focus-visible::after,
+  .rail-nav-btn[data-tooltip]:hover::after,
+  .rail-nav-btn[data-tooltip]:focus-visible::after {
+    content: attr(data-tooltip);
+    position: fixed;
+    left: 70px;
+    z-index: 120;
+    padding: 5px 10px;
+    background: var(--sheet);
+    color: var(--ink);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-control);
+    font-size: var(--text-12);
+    font-weight: 400;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .shell-main {
+    padding: 22px 24px 36px;
+  }
+}

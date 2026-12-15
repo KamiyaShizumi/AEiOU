@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-backup-album-members-page"
+description = "Enables the backup_album_members_page command without any pre-configured scope."
+commands.allow = ["backup_album_members_page"]
+
+[[permission]]
+identifier = "deny-backup-album-members-page"
+description = "Denies the backup_album_members_page command without any pre-configured scope."
+commands.deny = ["backup_album_members_page"]

@@ -2,6 +2,7 @@
 
 import type {
   BackendSnapshot,
+  DeviceDetails,
   DeviceSnapshot,
   Measurement,
   MeasurementKind,
@@ -9,7 +10,7 @@ import type {
 import type { Messages } from "../i18n/messages.ts";
 
 export function formatBytes(bytes: number): string {
-  if (bytes === 0) return "0 B";
+  if (bytes <= 0) return "0 B";
   const units = ["B", "KB", "MB", "GB", "TB"];
   const idx = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
   const value = bytes / 1024 ** idx;
@@ -21,14 +22,14 @@ export function formatRate(bytesPerSecond: number | null): string {
   return `${formatBytes(bytesPerSecond)}/s`;
 }
 
-export function formatMeasurementValue(measurement: Measurement | undefined, t: Messages): string {
+export function formatMeasurement(measurement: Measurement | undefined, t: Messages): string {
   if (!measurement || measurement.status === "unavailable") {
-    return t.diagnostics.unavailableText;
+    return t.power.unavailableText;
   }
-  const unit = t.diagnostics.metrics[measurement.kind].unit;
+  const unit = t.power.metrics[measurement.kind].unit;
   const formatted = `${measurement.value}${unit === "%" ? "%" : ` ${unit}`}`;
   if (measurement.status === "stale") {
-    return `${formatted} (${t.diagnostics.stalePrefix})`;
+    return `${formatted} (${t.power.staleTag})`;
   }
   return formatted;
 }
@@ -53,7 +54,12 @@ export async function writeClipboard(text: string): Promise<boolean> {
 export function buildSanitizedDiagnosticsPayload(
   snapshot: BackendSnapshot,
   device?: DeviceSnapshot,
+  details?: DeviceDetails,
 ): string {
+  const currentDetails = device?.connection === "connected" && device.trust === "trusted"
+    ? details
+    : undefined;
+  const battery = currentDetails?.battery;
   return JSON.stringify(
     {
       product: "AEiOU",
@@ -73,7 +79,20 @@ export function buildSanitizedDiagnosticsPayload(
             model: device.model,
             osVersion: device.osVersion,
             backupModes: device.backupModes,
-            measurements: device.measurements,
+            measurements: device.measurements.map(({ kind, status, value, source }) => ({ kind, status, value, source })),
+            storage: currentDetails?.storage ?? null,
+            battery: battery
+              ? {
+                  status: battery.status,
+                  source: battery.source,
+                  sampledAtUnixMs: battery.sampledAtUnixMs,
+                  cycleCount: battery.cycleCount,
+                  voltageMv: battery.voltageMv,
+                  designCapacityMah: battery.designCapacityMah,
+                  fullChargeCapacityMah: battery.fullChargeCapacityMah,
+                  capacityRatioPercent: battery.capacityRatioPercent,
+                }
+              : null,
           }
         : null,
     },

@@ -4,7 +4,7 @@
 
 | 目录 | 内容 |
 | --- | --- |
-| [frontend/](../frontend) | React 界面、语言与主题、浏览器和桌面入口、界面测试 |
+| [frontend/](../frontend) | React 界面（`ui/`、`shell/`、`pages/`、`hooks/`、`styles/`）、语言与主题、浏览器和桌面入口、界面测试 |
 | [src-tauri/](../src-tauri) | Windows 原生主程序、设备通信、受限 IPC 和资源配置 |
 | [shared/frontend/](../shared/frontend) | TypeScript 契约与确定性模拟后端 |
 | [prototype/](../prototype) | 独立的 Python 技术原型及 Windows SetupAPI 探针 |

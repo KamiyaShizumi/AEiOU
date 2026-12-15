@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-choose-duplicate-folder"
+description = "Enables the choose_duplicate_folder command without any pre-configured scope."
+commands.allow = ["choose_duplicate_folder"]
+
+[[permission]]
+identifier = "deny-choose-duplicate-folder"
+description = "Denies the choose_duplicate_folder command without any pre-configured scope."
+commands.deny = ["choose_duplicate_folder"]

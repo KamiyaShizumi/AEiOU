@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-photo-preview-export"
+description = "Enables the photo_preview_export command without any pre-configured scope."
+commands.allow = ["photo_preview_export"]
+
+[[permission]]
+identifier = "deny-photo-preview-export"
+description = "Denies the photo_preview_export command without any pre-configured scope."
+commands.deny = ["photo_preview_export"]

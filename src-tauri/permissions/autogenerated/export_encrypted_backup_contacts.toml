@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-export-encrypted-backup-contacts"
+description = "Enables the export_encrypted_backup_contacts command without any pre-configured scope."
+commands.allow = ["export_encrypted_backup_contacts"]
+
+[[permission]]
+identifier = "deny-export-encrypted-backup-contacts"
+description = "Denies the export_encrypted_backup_contacts command without any pre-configured scope."
+commands.deny = ["export_encrypted_backup_contacts"]

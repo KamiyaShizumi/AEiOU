@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-open-apple-coverage"
+description = "Enables the open_apple_coverage command without any pre-configured scope."
+commands.allow = ["open_apple_coverage"]
+
+[[permission]]
+identifier = "deny-open-apple-coverage"
+description = "Denies the open_apple_coverage command without any pre-configured scope."
+commands.deny = ["open_apple_coverage"]

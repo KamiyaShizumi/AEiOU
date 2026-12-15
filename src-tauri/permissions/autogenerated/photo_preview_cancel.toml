@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-photo-preview-cancel"
+description = "Enables the photo_preview_cancel command without any pre-configured scope."
+commands.allow = ["photo_preview_cancel"]
+
+[[permission]]
+identifier = "deny-photo-preview-cancel"
+description = "Denies the photo_preview_cancel command without any pre-configured scope."
+commands.deny = ["photo_preview_cancel"]

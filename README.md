@@ -26,7 +26,7 @@ AEiOU 是采用 GPL-3.0-or-later 的开源 iOS 和 iPadOS 设备管理桌面应�
 python -B -m scripts.build_desktop
 ```
 
-本地开发产物位于 `.work/AEiOU-Unpack-x64/AEiOU.exe`。设备发现使用已安装的 Apple Mobile Device Service，仅扫描 USB 设备。用 Apple Devices 或 iTunes 建立信任后，AEiOU 可读取设备型号、系统版本和可用的电量。备份管理支持预览版的非加密完整备份、基于同设备历史的增量备份和本地历史。 [使用与构建](docs/BUILD.md) / [接口](docs/API.md)
+本地审计可直接运行 `build/AEiOU-Unpack-x64/AEiOU.exe`。同目录保留构建清单和许可证。设备发现使用已安装的 Apple Mobile Device Service。建立设备信任后，概要显示读到的整机序列号，详情列出设备返回的部件信息及来源。保修到期日以 Apple 的设备设置或官方网站为准。备份管理支持预览版的非加密完整备份、基于同设备历史的增量备份和本地历史。 [使用与构建](docs/BUILD.md) / [接口](docs/API.md)
 
 ### Python 技术原型
 
@@ -56,6 +56,6 @@ python -B -m unittest discover -s tests -v
 
 ## 许可证
 
-开发者为 KamiyaShizumi。AEiOU 以 GNU 通用公共许可证第 3 版或任何后续版本授权。 [开发者主页](https://github.com/KamiyaShizumi) / [许可证全文](LICENSE)
+Copyright (C) 2026 KamiyaShizumi。AEiOU 以 GNU 通用公共许可证第 3 版或任何后续版本授权。第三方组件沿用各自的版权和许可。 [项目署名](COPYRIGHT) / [许可证全文](LICENSE) / [开发者主页](https://github.com/KamiyaShizumi)
 
 [共享交接](docs/HANDOFF.md) / [上游审计](docs/research/UPSTREAMS.md) / [构建与安装研究](docs/BUILD.md) / [正式图标](art/icons/README.md)

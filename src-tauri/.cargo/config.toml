@@ -1,0 +1,5 @@
+[source.crates-io]
+replace-with = "aeiou-local-https"
+[source.aeiou-local-https]
+registry = "sparse+http://127.0.0.1:46872/"
+

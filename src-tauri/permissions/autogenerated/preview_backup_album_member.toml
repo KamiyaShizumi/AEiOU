@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-preview-backup-album-member"
+description = "Enables the preview_backup_album_member command without any pre-configured scope."
+commands.allow = ["preview_backup_album_member"]
+
+[[permission]]
+identifier = "deny-preview-backup-album-member"
+description = "Denies the preview_backup_album_member command without any pre-configured scope."
+commands.deny = ["preview_backup_album_member"]

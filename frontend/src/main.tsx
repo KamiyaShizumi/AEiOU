@@ -6,8 +6,9 @@ import { DevAppRoot } from "./DevAppRoot.tsx";
 import { DesktopAppRoot } from "./DesktopAppRoot.tsx";
 import "./styles/tokens.css";
 import "./styles/base.css";
-import "./styles/components.css";
-import "./styles/app.css";
+import "./styles/shell.css";
+import "./styles/ui.css";
+import "./styles/pages.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

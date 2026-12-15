@@ -12,6 +12,7 @@ import type {
   BackendSnapshot,
   BackupMode,
   BackupTask,
+  DeviceDetails,
 } from "../../../shared/frontend/contract.ts";
 import type { MockScenario } from "../../../shared/frontend/mock.ts";
 
@@ -56,12 +57,14 @@ export function useBackendSnapshot(): BackendSnapshot {
 export function useBackendActions(): {
   startBackup: (request: { deviceId: string; mode: BackupMode }) => Promise<BackendResult<BackupTask>>;
   cancelBackup: (taskId: string) => Promise<BackendResult<BackupTask>>;
+  readDeviceDetails: (deviceId: string) => Promise<BackendResult<DeviceDetails>>;
 } {
   const ctx = useContext(BackendContext);
   if (!ctx) throw new Error("useBackendActions must be used within BackendProvider");
   return {
     startBackup: ctx.backend.startBackup,
     cancelBackup: ctx.backend.cancelBackup,
+    readDeviceDetails: ctx.backend.readDeviceDetails,
   };
 }
 

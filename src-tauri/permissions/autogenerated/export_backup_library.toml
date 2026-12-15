@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-export-backup-library"
+description = "Enables the export_backup_library command without any pre-configured scope."
+commands.allow = ["export_backup_library"]
+
+[[permission]]
+identifier = "deny-export-backup-library"
+description = "Denies the export_backup_library command without any pre-configured scope."
+commands.deny = ["export_backup_library"]

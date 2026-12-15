@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-lock-encrypted-backup"
+description = "Enables the lock_encrypted_backup command without any pre-configured scope."
+commands.allow = ["lock_encrypted_backup"]
+
+[[permission]]
+identifier = "deny-lock-encrypted-backup"
+description = "Denies the lock_encrypted_backup command without any pre-configured scope."
+commands.deny = ["lock_encrypted_backup"]

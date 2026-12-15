@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-export-device-photos"
+description = "Enables the export_device_photos command without any pre-configured scope."
+commands.allow = ["export_device_photos"]
+
+[[permission]]
+identifier = "deny-export-device-photos"
+description = "Denies the export_device_photos command without any pre-configured scope."
+commands.deny = ["export_device_photos"]

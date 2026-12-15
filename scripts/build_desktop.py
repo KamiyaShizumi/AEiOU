@@ -9,14 +9,16 @@ import shutil
 import sqlite3
 import subprocess
 import sys
-from tempfile import TemporaryDirectory
+import tomllib
+from tempfile import NamedTemporaryFile, TemporaryDirectory
 
 from scripts.build_prototype import ROOT, VERSION_BASE, build_metadata, open_build_ledger, reserve_version, version_parts
 
 WORK = ROOT / ".work"
 TARGET = "x86_64-pc-windows-msvc"
 NATIVE = ROOT / "src-tauri"
-UNPACK = WORK / "AEiOU-Unpack-x64"
+UNPACK = ROOT / "build" / "AEiOU-Unpack-x64"
+LEGACY_UNPACK = WORK / UNPACK.name
 
 
 def windows_executable_version(executable: Path) -> tuple[int, int, int, int]:
@@ -98,7 +100,7 @@ def build_and_verify(cargo: Path, env: dict[str, str], metadata: dict, scratch: 
             if log.is_file():
                 print(log.read_text(encoding="utf-8"), end="", file=sys.stderr)
         raise SystemExit("AEiOU did not complete its WebView2 IPC smoke test.") from exc
-    expected_commands = ["desktop_status", "desktop_snapshot", "finish_desktop_smoke"]
+    expected_commands = ["desktop_status", "desktop_snapshot", "read_device_details", "finish_desktop_smoke"]
     trace = smoke_log.read_text(encoding="utf-8").splitlines() if smoke_log.is_file() else []
     if [entry for entry in trace if entry in expected_commands] != expected_commands:
         raise SystemExit("AEiOU did not report a complete frontend-to-native IPC round trip.")
@@ -108,41 +110,76 @@ def build_and_verify(cargo: Path, env: dict[str, str], metadata: dict, scratch: 
     return executable
 
 
+def publish_unpacked(executable: Path, metadata: dict) -> None:
+    files = [
+        ("LICENSE", (ROOT / "LICENSE").read_bytes()),
+        ("COPYRIGHT", (ROOT / "COPYRIGHT").read_bytes()),
+        ("AEiOU.exe", executable.read_bytes()),
+        ("build.json", (json.dumps(metadata, indent=2) + "\n").encode("utf-8")),
+    ]
+    staged: list[tuple[Path, Path]] = []
+    try:
+        for filename, data in files:
+            with NamedTemporaryFile(dir=UNPACK, prefix=".build-", delete=False) as file:
+                staged.append((Path(file.name), UNPACK / filename))
+                file.write(data)
+        for source, destination in staged:
+            source.replace(destination)
+    finally:
+        for source, _ in staged:
+            source.unlink(missing_ok=True)
+
+
+def validate_package_versions() -> None:
+    version = ".".join(map(str, VERSION_BASE))
+    cargo = tomllib.loads((NATIVE / "Cargo.toml").read_text(encoding="utf-8"))
+    cargo_lock = tomllib.loads((NATIVE / "Cargo.lock").read_text(encoding="utf-8"))
+    npm = json.loads((ROOT / "frontend" / "package.json").read_text(encoding="utf-8"))
+    npm_lock = json.loads((ROOT / "frontend" / "package-lock.json").read_text(encoding="utf-8"))
+    versions = {
+        "Cargo.toml": cargo["package"]["version"],
+        "Cargo.lock": next(p["version"] for p in cargo_lock["package"] if p["name"] == cargo["package"]["name"]),
+        "package.json": npm["version"],
+        "package-lock.json": npm_lock["version"],
+        "package-lock.json root": npm_lock["packages"][""]["version"],
+    }
+    mismatches = [f"{name}: {value}" for name, value in versions.items() if value != version]
+    if mismatches:
+        raise ValueError(f"Expected AEiOU version base {version}; " + ", ".join(mismatches))
+
+
 def main() -> None:
     if sys.platform != "win32":
         raise SystemExit("This command builds the Windows x64 desktop application.")
+    validate_package_versions()
     cargo, env = build_environment()
     WORK.mkdir(exist_ok=True)
     if WORK.resolve() != WORK or UNPACK.resolve() != UNPACK:
         raise SystemExit("Use local AEiOU build directories without filesystem redirects.")
+    UNPACK.parent.mkdir(exist_ok=True)
     UNPACK.mkdir(exist_ok=True)
-    manifest_path = UNPACK / "build.json"
     with closing(sqlite3.connect(WORK / "desktop-build-lock.sqlite3", timeout=0)) as lock:
         try:
             lock.execute("BEGIN EXCLUSIVE")
         except sqlite3.OperationalError as exc:
             raise SystemExit("Could not acquire the AEiOU desktop build lock.") from exc
         minimum = (*VERSION_BASE, 0)
-        previous_exe = UNPACK / "AEiOU.exe"
-        if previous_exe.is_file():
-            minimum = windows_executable_version(previous_exe)
+        for directory in (UNPACK, LEGACY_UNPACK):
+            previous_exe = directory / "AEiOU.exe"
+            if directory.resolve() == directory and previous_exe.is_file():
+                minimum = max(minimum, windows_executable_version(previous_exe))
         with closing(open_build_ledger(WORK)) as ledger:
             build_id, version = reserve_version(ledger, WORK / "AEiOU.pyz", minimum)
             metadata = build_metadata(
                 version, f"tauri-desktop-{TARGET}",
-                ["frontend", "shared", "src-tauri", "scripts", "art/icons/AEiOU.ico", "art/icons/AEiOU.png"],
+                ["frontend", "shared", "src-tauri", "scripts", "LICENSE", "COPYRIGHT",
+                 "art/icons/AEiOU.ico", "art/icons/AEiOU.png"],
             )
             with TemporaryDirectory(dir=WORK, prefix="AEiOU 便携构建 ", ignore_cleanup_errors=True) as target:
                 scratch = Path(target)
                 executable = build_and_verify(cargo, env, metadata, scratch)
                 metadata["sha256"] = sha256(executable.read_bytes()).hexdigest()
-                manifest = scratch / "build.json"
-                manifest.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
-                license_file = scratch / "LICENSE"
-                shutil.copyfile(ROOT / "LICENSE", license_file)
-                license_file.replace(UNPACK / "LICENSE")
-                executable.replace(UNPACK / "AEiOU.exe")
-                manifest.replace(manifest_path)
+                publish_unpacked(executable, metadata)
                 with ledger:
                     ledger.execute(
                         "UPDATE builds SET metadata = ?, sha256 = ? WHERE id = ?",

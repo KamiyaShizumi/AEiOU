@@ -1,211 +1,201 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import { StrictMode } from "react";
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { StrictMode, act } from "react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { createMockBackend } from "../../../shared/frontend/mock.ts";
 import { App } from "../App.tsx";
 import { DevAppRoot } from "../DevAppRoot.tsx";
-import type { SimulationController } from "../backend/context.tsx";
 
-describe("AEiOU formal frontend", () => {
-  it("starts the first backup under StrictMode and keeps it when playback changes", async () => {
-    window.localStorage.setItem("aeiou.locale", "en");
-    try {
-      const user = userEvent.setup();
-      render(<StrictMode><DevAppRoot /></StrictMode>);
-      await user.click(screen.getByRole("button", { name: "Start Full Backup" }));
-      expect(await screen.findByText("sim-backup-1")).toBeInTheDocument();
-      await user.click(screen.getByRole("radio", { name: "Manual" }));
-      expect(screen.getByText("sim-backup-1")).toBeInTheDocument();
-      expect(screen.queryByText("Backend service is currently unavailable.")).not.toBeInTheDocument();
-    } finally {
-      window.localStorage.removeItem("aeiou.locale");
-    }
-  });
+afterEach(() => {
+  vi.restoreAllMocks();
+  window.localStorage.removeItem("aeiou.locale");
+  window.localStorage.removeItem("aeiou.theme");
+});
 
-  it("reports clipboard errors without reporting a successful copy", async () => {
-    const session = createMockBackend({ stepIntervalMs: null });
-    const user = userEvent.setup();
-    const failingClipboard = vi.spyOn(navigator.clipboard, "writeText")
-      .mockRejectedValueOnce(new Error("Clipboard is locked"));
-    try {
-      render(<App backend={session.backend} initialLocale="en" />);
-      await user.click(screen.getByRole("button", { name: "About AEiOU" }));
-      await user.click(screen.getByRole("button", { name: "Copy diagnostic info" }));
-      expect(await screen.findByText("Couldn’t copy the information. Try again.")).toBeInTheDocument();
-      expect(screen.queryByText("Copied diagnostic info")).not.toBeInTheDocument();
-    } finally {
-      failingClipboard.mockRestore();
-      session.dispose();
-    }
-  });
-
-  it("renders multi-device ready state, zero native <select>, and shows disabled backup reason on untrusted phone", async () => {
-    const session = createMockBackend({ scenario: "ready", stepIntervalMs: null });
-    const user = userEvent.setup();
-    const { container } = render(<App backend={session.backend} initialLocale="en" />);
-
-    expect(container.querySelectorAll("select").length).toBe(0);
-    expect(screen.getByText("Simulated")).toBeInTheDocument();
-    expect(screen.getAllByText("Simulated iPad").length).toBeGreaterThan(0);
-
-    // Switch to untrusted phone
-    await user.click(screen.getByRole("button", { name: /Unknown model/i }));
-    expect(screen.getByText("Trust this computer on the device")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Start Full Backup/i })).toBeDisabled();
-    expect(
-      screen.getByText("Trust this computer on the device before starting a backup."),
-    ).toBeInTheDocument();
-
-    session.dispose();
-  });
-
-  it("handles empty and disconnected stale states accurately", () => {
-    const emptySession = createMockBackend({ scenario: "empty", stepIntervalMs: null });
-    const { unmount } = render(<App backend={emptySession.backend} initialLocale="en" />);
-    expect(screen.getAllByText("No iOS / iPadOS devices detected").length).toBeGreaterThan(0);
-    unmount();
-    emptySession.dispose();
-
-    const discSession = createMockBackend({ scenario: "disconnected", stepIntervalMs: null });
-    render(<App backend={discSession.backend} initialLocale="en" />);
-    expect(screen.getByText("Device disconnected")).toBeInTheDocument();
-    expect(screen.getByText(/72% \(Last reading\)/)).toBeInTheDocument();
-    discSession.dispose();
-  });
-
-  it("separates all four power domains, marks 0 W as Valid zero, and supports empty-filter reset", async () => {
-    const session = createMockBackend({ scenario: "ready", stepIntervalMs: null });
-    const user = userEvent.setup();
-    render(<App backend={session.backend} initialLocale="en" />);
-
-    await user.click(screen.getByRole("button", { name: "Diagnostics & Power" }));
-
-    const portOutput = document.querySelector('[data-measurement-kind="usb_port_output_power_w"]')!;
-    expect(within(portOutput as HTMLElement).getAllByText("Unavailable").length).toBeGreaterThanOrEqual(1);
-
-    const deviceInput = document.querySelector('[data-measurement-kind="usb_device_input_power_w"]')!;
-    expect(within(deviceInput as HTMLElement).getAllByText("Unavailable").length).toBeGreaterThanOrEqual(1);
-
-    const pdLimit = document.querySelector('[data-measurement-kind="usb_pd_negotiated_limit_w"]')!;
-    expect(within(pdLimit as HTMLElement).getByText("9 W")).toBeInTheDocument();
-
-    const batteryNet = document.querySelector('[data-measurement-kind="battery_net_power_w"]')!;
-    expect(within(batteryNet as HTMLElement).getByText("0 W")).toBeInTheDocument();
-    expect(within(batteryNet as HTMLElement).getByText("Available")).toBeInTheDocument();
-
-    // Filter to non-existent string and reset
-    const searchInput = screen.getByPlaceholderText("Filter by label or field key...");
-    await user.type(searchInput, "nonexistent_metric");
-    expect(screen.getByText("No diagnostic fields match the current filters")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Reset filters" }));
-    expect(screen.getByText("Showing 6 / 6")).toBeInTheDocument();
-
-    session.dispose();
-  });
-
-  it("runs deterministic full backup lifecycle and locks cancellation during committing", async () => {
-    const session = createMockBackend({ scenario: "ready", stepIntervalMs: null });
-    const user = userEvent.setup();
-    render(<App backend={session.backend} initialLocale="en" />);
-
-    await user.click(screen.getByRole("button", { name: "Backups" }));
-    await user.click(screen.getByRole("button", { name: "Full Backup" }));
-
-    await waitFor(() => expect(screen.getByText("sim-backup-1")).toBeInTheDocument());
-    expect(screen.getByRole("button", { name: "Cancel task" })).toBeEnabled();
-
-    act(() => session.advance()); // transferring 4 MB
-    act(() => session.advance()); // transferring 8 MB
-    act(() => session.advance()); // committing (canCancel = false)
-
-    expect(screen.getByRole("button", { name: "Cancel task" })).toBeDisabled();
-    expect(screen.getByText("Finalizing backup")).toBeInTheDocument();
-
-    act(() => session.advance()); // verifying
-    act(() => session.advance()); // completed
-
-    expect(screen.getAllByText("Completed").length).toBeGreaterThan(0);
-    session.dispose();
-  });
-
-  it("supports incremental backup unknown totals, custom ConfirmDialog cancellation, and disconnect failure", async () => {
-    const session = createMockBackend({ scenario: "ready", stepIntervalMs: null });
-    const user = userEvent.setup();
-    render(<App backend={session.backend} initialLocale="en" />);
-
-    await user.click(screen.getByRole("button", { name: "Backups" }));
-    await user.click(screen.getByRole("button", { name: "Incremental Backup" }));
-
-    await waitFor(() => expect(screen.getByText(/Total size unknown/)).toBeInTheDocument());
-
-    await user.click(screen.getByRole("button", { name: "Cancel task" }));
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Cancel backup" }));
-
-    await waitFor(() => expect(screen.getByText("Cancelled")).toBeInTheDocument());
-
-    // Start another backup and simulate disconnect
-    await user.click(screen.getByRole("button", { name: "Full Backup" }));
-    await waitFor(() => expect(screen.getByText("sim-backup-2")).toBeInTheDocument());
-    act(() => session.setDeviceConnected("sim-tablet", false));
-
-    expect(screen.getByText(/Device disconnected\. \(device_disconnected\)/)).toBeInTheDocument();
-    session.dispose();
-  });
-
-  it("renders zh-CN Settings without English Protected leaks, supports Up navigation in DirectoryPicker, collapsible SimulationHarness, and About GPLv3 modal", async () => {
-    const session = createMockBackend({ scenario: "ready", stepIntervalMs: null });
-    const simulation: SimulationController = {
+it("uses zero native <select> elements and renders custom Listbox", async () => {
+  const session = createMockBackend({ scenario: "ready", stepIntervalMs: null });
+  const user = userEvent.setup();
+  try {
+    render(<App backend={session.backend} simulation={{
       scenario: "ready",
-      setScenario: () => {},
+      setScenario: vi.fn(),
       autoStep: false,
-      setAutoStep: () => {},
+      setAutoStep: vi.fn(),
       advance: session.advance,
       setDeviceConnected: session.setDeviceConnected,
-    };
-    const user = userEvent.setup();
-    render(<App backend={session.backend} simulation={simulation} initialLocale="zh-CN" />);
+    }} initialLocale="zh-CN" initialTheme="light" />);
 
-    // Collapse & expand SimulationHarness from topbar pill
-    expect(screen.getByRole("region", { name: "开发模拟控制台" })).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "展开或收起开发模拟控制台" }));
-    expect(screen.queryByRole("region", { name: "开发模拟控制台" })).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "展开或收起开发模拟控制台" }));
-    expect(screen.getByRole("region", { name: "开发模拟控制台" })).toBeInTheDocument();
-
-    // Check zh-CN Settings has zero hardcoded "Protected" English leak
-    await user.click(screen.getByRole("button", { name: "设置与存储" }));
-    expect(screen.queryByText(/^Protected$/)).not.toBeInTheDocument();
-    expect(screen.getByText("已验证备份、恢复索引与设置")).toBeInTheDocument();
-
-    // Open Backups -> custom DirectoryPickerDialog with Up navigation
-    await user.click(screen.getByRole("button", { name: "备份管理" }));
-    await user.click(screen.getByRole("button", { name: "选择目录" }));
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "返回上级" })); // AEiOU/data
-    await user.click(screen.getByRole("button", { name: "返回上级" })); // AEiOU
-    await user.click(screen.getByRole("button", { name: "返回上级" })); // root list
-    await user.click(screen.getByRole("option", { name: /D:\/External-Backups/i }));
-    await user.click(screen.getByRole("button", { name: "选择此目录" }));
-    expect(screen.getByText("D:/External-Backups")).toBeInTheDocument();
-
-    // Switch language via topbar custom SegmentedControl
-    await user.click(screen.getByRole("radio", { name: "EN" }));
-    expect(screen.getByRole("button", { name: "About AEiOU" })).toBeInTheDocument();
-
-    // Check About view (SPEC 9.5)
-    await user.click(screen.getByRole("button", { name: "About AEiOU" }));
-    const devLink = screen.getByRole("link", { name: "KamiyaShizumi" });
-    expect(devLink).toHaveAttribute("href", "https://github.com/KamiyaShizumi");
-    expect(screen.getByText("GPL-3.0-or-later")).toBeInTheDocument();
-
-    await user.click(screen.getByRole("button", { name: "View full GPLv3 license" }));
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
-    expect(screen.getByText(/GNU GENERAL PUBLIC LICENSE/)).toBeInTheDocument();
-
+    expect(document.querySelectorAll("select").length).toBe(0);
+    const trigger = screen.getByRole("button", { name: "场景" });
+    await user.click(trigger);
+    expect(screen.getByRole("listbox")).toBeInTheDocument();
+  } finally {
     session.dispose();
+  }
+});
+
+it("disables backup with reason when selecting untrusted phone", async () => {
+  const session = createMockBackend({ scenario: "ready", stepIntervalMs: null });
+  const user = userEvent.setup();
+  try {
+    render(<App backend={session.backend} initialLocale="zh-CN" initialTheme="light" />);
+    await user.click(screen.getByRole("button", { name: "备份" }));
+    expect(screen.getByRole("button", { name: "开始完整备份" })).toBeEnabled();
+
+    const phoneBtns = screen.getAllByRole("button", { name: "未识别型号" });
+    await user.click(phoneBtns[0]);
+    expect(screen.getByRole("button", { name: "开始完整备份" })).toBeDisabled();
+    expect(screen.getByText("请先在设备上解锁并轻点信任此电脑。")).toBeInTheDocument();
+  } finally {
+    session.dispose();
+  }
+});
+
+it("shows empty state and disconnected stale readings with last-reading marker", () => {
+  const empty = createMockBackend({ scenario: "empty", stepIntervalMs: null });
+  const { unmount } = render(<App backend={empty.backend} initialLocale="zh-CN" initialTheme="light" />);
+  expect(screen.getByRole("heading", { name: "连接 iPhone 或 iPad" })).toBeInTheDocument();
+  unmount();
+  empty.dispose();
+
+  const disc = createMockBackend({ scenario: "disconnected", stepIntervalMs: null });
+  render(<App backend={disc.backend} initialLocale="zh-CN" initialTheme="light" />);
+  expect(screen.getByText("上次读数")).toBeInTheDocument();
+  expect(screen.getByText("已断开")).toBeInTheDocument();
+  disc.dispose();
+});
+
+it("renders all four power domains separately with 0 W and Not reported preserved", async () => {
+  const session = createMockBackend({ scenario: "ready", stepIntervalMs: null });
+  const user = userEvent.setup();
+  try {
+    render(<App backend={session.backend} initialLocale="zh-CN" initialTheme="light" />);
+    await user.click(screen.getByRole("button", { name: "供电与诊断" }));
+
+    expect(screen.getByText("这几项来自不同测量点，不能互相换算。")).toBeInTheDocument();
+    expect(screen.getAllByText("0 W").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText("未报告").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText(/PD 协商上限: 9 W/)).toBeInTheDocument();
+
+    const filterInput = screen.getByPlaceholderText("按指标名称或状态筛选");
+    await user.type(filterInput, "nonexistent-metric");
+    expect(screen.getByText("没有匹配项")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "清除筛选" }));
+    expect(screen.queryByText("没有匹配项")).not.toBeInTheDocument();
+  } finally {
+    session.dispose();
+  }
+});
+
+it("runs full backup lifecycle and locks cancellation during committing", async () => {
+  const session = createMockBackend({ scenario: "ready", stepIntervalMs: null });
+  const user = userEvent.setup();
+  try {
+    render(<App backend={session.backend} initialLocale="zh-CN" initialTheme="light" />);
+    await user.click(screen.getByRole("button", { name: "备份" }));
+    await user.click(screen.getByRole("button", { name: "开始完整备份" }));
+
+    expect(await screen.findByText("准备中")).toBeInTheDocument();
+    act(() => { session.advance(); });
+    expect(screen.getByText("传输中")).toBeInTheDocument();
+    act(() => { session.advance(); });
+    act(() => { session.advance(); });
+    expect(screen.getByText("提交中")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "取消备份" })).toBeDisabled();
+    expect(screen.getByText("正在写入备份，此阶段不能取消")).toBeInTheDocument();
+
+    act(() => { session.advance(); });
+    expect(screen.getByText("校验中")).toBeInTheDocument();
+    act(() => { session.advance(); });
+    expect(screen.getByText("已完成")).toBeInTheDocument();
+  } finally {
+    session.dispose();
+  }
+});
+
+it("supports incremental unknown total, ConfirmDialog cancel-keep, and disconnect failure", async () => {
+  const session = createMockBackend({ scenario: "ready", stepIntervalMs: null });
+  const user = userEvent.setup();
+  try {
+    render(<App backend={session.backend} initialLocale="zh-CN" initialTheme="light" />);
+    await user.click(screen.getByRole("button", { name: "备份" }));
+    await user.click(screen.getByRole("radio", { name: /增量备份/ }));
+    await user.click(screen.getByRole("button", { name: "开始增量备份" }));
+
+    expect(await screen.findByText(/总量未知/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "取消备份" }));
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toBeInTheDocument();
+    await user.click(within(dialog).getByRole("button", { name: "继续备份" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByText("准备中")).toBeInTheDocument();
+
+    act(() => { session.setDeviceConnected("sim-tablet", false); });
+    expect(screen.getByText("失败")).toBeInTheDocument();
+    expect(screen.getByText(/设备在传输过程中断开连接/)).toBeInTheDocument();
+  } finally {
+    session.dispose();
+  }
+});
+
+it("switches language between zh-CN and en and persists to localStorage", async () => {
+  const session = createMockBackend({ scenario: "ready", stepIntervalMs: null });
+  const user = userEvent.setup();
+  try {
+    render(<App backend={session.backend} initialLocale="zh-CN" initialTheme="light" />);
+    await user.click(screen.getByRole("button", { name: "设置" }));
+    await user.click(screen.getByRole("radio", { name: "English" }));
+
+    expect(screen.getByRole("heading", { name: "Settings" })).toBeInTheDocument();
+    expect(window.localStorage.getItem("aeiou.locale")).toBe("en");
+  } finally {
+    session.dispose();
+  }
+});
+
+it("opens About GPLv3 dialog and closes it with Escape", async () => {
+  const session = createMockBackend({ scenario: "ready", stepIntervalMs: null });
+  const user = userEvent.setup();
+  try {
+    render(<App backend={session.backend} initialLocale="zh-CN" initialTheme="light" />);
+    await user.click(screen.getByRole("button", { name: "关于" }));
+    await user.click(screen.getByRole("button", { name: "查看许可证全文" }));
+
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByText(/GNU GENERAL PUBLIC LICENSE/)).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  } finally {
+    session.dispose();
+  }
+});
+
+it("renders mock device details fact list and storage bar on Overview", async () => {
+  const session = createMockBackend({ scenario: "ready", stepIntervalMs: null });
+  try {
+    render(<App backend={session.backend} initialLocale="zh-CN" initialTheme="light" />);
+    expect(await screen.findByText("SIMTAB000001")).toBeInTheDocument();
+    expect(screen.getByText("iPad14,3")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "设备存储" })).toBeInTheDocument();
+    expect(screen.getByText("92%（估算）")).toBeInTheDocument();
+  } finally {
+    session.dispose();
+  }
+});
+
+it("keeps active backup when toggling auto/manual playback under StrictMode", async () => {
+  const user = userEvent.setup();
+  render(<StrictMode><DevAppRoot /></StrictMode>);
+
+  await user.click(await screen.findByRole("button", { name: "备份" }));
+  await user.click(screen.getByRole("button", { name: "开始完整备份" }));
+  expect(await screen.findByText(/进行中的任务/)).toBeInTheDocument();
+
+  await user.click(screen.getByRole("radio", { name: "手动" }));
+  await waitFor(() => {
+    expect(screen.getByRole("button", { name: "步进一次" })).toBeInTheDocument();
   });
+  expect(screen.queryByText("当前没有正在执行的备份任务。")).not.toBeInTheDocument();
 });

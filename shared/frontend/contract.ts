@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-export const contractVersion = "0.3.0";
+export const contractVersion = "0.5.0";
 
 export type MeasurementKind =
   | "battery_level_percent"
@@ -10,7 +10,7 @@ export type MeasurementKind =
   | "usb_pd_negotiated_limit_w"
   | "usb_link_speed_mbps";
 
-export type Measurement = { readonly kind: MeasurementKind } & (
+export type Measurement = { readonly kind: MeasurementKind; readonly source?: string } & (
   | { readonly status: "available" | "stale"; readonly value: number }
   | { readonly status: "unavailable"; readonly value: null }
 );
@@ -21,10 +21,45 @@ export interface DeviceSnapshot {
   readonly id: string;
   readonly connection: "connected" | "disconnected";
   readonly trust: "unknown" | "trust_required" | "trusted" | "locked";
+  readonly connectionIssue?: "invalid_response" | "unavailable";
   readonly model: string | null;
   readonly osVersion: string | null;
+  readonly serialNumber?: string | null;
   readonly measurements: readonly Measurement[];
   readonly backupModes: readonly BackupMode[];
+}
+
+export interface DeviceDetailField {
+  readonly key: string;
+  readonly value: string;
+  readonly source: string;
+}
+
+export interface DeviceStorage {
+  readonly totalDiskBytes: number | null;
+  readonly dataCapacityBytes: number | null;
+  readonly dataAvailableBytes: number | null;
+  readonly systemCapacityBytes: number | null;
+  readonly systemAvailableBytes: number | null;
+  readonly source: string;
+}
+
+export interface BatteryDiagnostics {
+  readonly status: "reported" | "not_reported" | "unavailable";
+  readonly source: "IORegistry / AppleSmartBattery" | "Simulated";
+  readonly sampledAtUnixMs: number | null;
+  readonly cycleCount: number | null;
+  readonly voltageMv: number | null;
+  readonly designCapacityMah: number | null;
+  readonly fullChargeCapacityMah: number | null;
+  readonly capacityRatioPercent: number | null;
+}
+
+export interface DeviceDetails {
+  readonly battery?: BatteryDiagnostics;
+  readonly properties: readonly DeviceDetailField[];
+  readonly components: readonly DeviceDetailField[];
+  readonly storage?: DeviceStorage | null;
 }
 
 export type BackupState =
@@ -83,4 +118,5 @@ export interface AeiouBackend {
   subscribe(listener: () => void): () => void;
   startBackup(request: { deviceId: string; mode: BackupMode }): Promise<BackendResult<BackupTask>>;
   cancelBackup(taskId: string): Promise<BackendResult<BackupTask>>;
+  readDeviceDetails(deviceId: string): Promise<BackendResult<DeviceDetails>>;
 }

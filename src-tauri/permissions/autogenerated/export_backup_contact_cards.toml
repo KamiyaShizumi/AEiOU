@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-export-backup-contact-cards"
+description = "Enables the export_backup_contact_cards command without any pre-configured scope."
+commands.allow = ["export_backup_contact_cards"]
+
+[[permission]]
+identifier = "deny-export-backup-contact-cards"
+description = "Denies the export_backup_contact_cards command without any pre-configured scope."
+commands.deny = ["export_backup_contact_cards"]

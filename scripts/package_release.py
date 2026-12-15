@@ -76,8 +76,9 @@ def main() -> None:
         raise ValueError("AEiOU.exe does not match the build manifest")
     if windows_executable_version(executable) != version_parts(version):
         raise ValueError("AEiOU.exe does not match the release version")
-    if (UNPACK / "LICENSE").read_bytes() != (ROOT / "LICENSE").read_bytes():
-        raise ValueError("The package license does not match the verified commit")
+    for filename in ("LICENSE", "COPYRIGHT"):
+        if (UNPACK / filename).read_bytes() != (ROOT / filename).read_bytes():
+            raise ValueError(f"The package {filename} does not match the verified commit")
 
     directory = WORK / "release"
     directory.mkdir(exist_ok=True)
@@ -85,7 +86,7 @@ def main() -> None:
     with tempfile.TemporaryDirectory(dir=directory) as scratch:
         staged = Path(scratch) / filename
         with ZipFile(staged, "w", ZIP_DEFLATED, compresslevel=6, strict_timestamps=False) as package:
-            for path in (executable, manifest_path, UNPACK / "LICENSE"):
+            for path in (executable, manifest_path, UNPACK / "LICENSE", UNPACK / "COPYRIGHT"):
                 package.write(path, path.name)
             third_party_archive(package)
         with ZipFile(staged) as package:

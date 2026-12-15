@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { App } from "./App.tsx";
-import { createDesktopBackend, finishDesktopSmoke, readDesktopStatus, type DesktopState } from "./backend/desktop.ts";
+import { createDesktopBackend, finishDesktopSmoke, readDesktopStatus, readDeviceDetails, type DesktopState } from "./backend/desktop.ts";
+import { exportPreviewPhotos, listDevicePhotos, listPreviewPhotos } from "./backend/photoPreview.ts";
 
 export function DesktopAppRoot() {
   const [status, setStatus] = useState<DesktopState>({ phase: "loading" });
@@ -30,10 +31,22 @@ export function DesktopAppRoot() {
       setStatus({ phase: "ready", info, connection: "checking" });
       if (info.smokeTest) {
         await service.refresh();
-        const footer = document.querySelector<HTMLElement>(".statusbar");
-        const workspace = document.querySelector<HTMLElement>(".workspace");
-        if (!footer || !workspace || getComputedStyle(footer).gridRowStart !== "footer" ||
-            getComputedStyle(workspace).gridRowStart !== "workspace") {
+        const details = await readDeviceDetails("smoke");
+        if (details.properties.length || details.components.length ||
+            details.battery?.source !== "Simulated" || details.battery.status !== "reported" ||
+            details.battery.cycleCount !== 0 || details.battery.capacityRatioPercent !== 92) {
+          throw new Error("Unexpected smoke device details");
+        }
+        const photos = await listPreviewPhotos();
+        if (photos.length !== 3 || photos[0].name !== photos[1].name) throw new Error("Invalid photo fixture");
+        const exported = await exportPreviewPhotos([photos[0].id, photos[1].id]);
+        if (exported.files.join(",") !== "IMG_001.png,IMG_001-2.png") throw new Error("Invalid photo export");
+        const deviceMedia = await listDevicePhotos("smoke").then(() => null, error => error);
+        if (deviceMedia !== "operation_unavailable") throw new Error("Device media is accessible in smoke mode");
+        const footer = document.querySelector<HTMLElement>(".shell-foot");
+        const workspace = document.querySelector<HTMLElement>(".shell-main");
+        if (!footer || !workspace || getComputedStyle(footer).gridRowStart !== "foot" ||
+            getComputedStyle(workspace).gridRowStart !== "main") {
           throw new Error("Invalid desktop grid");
         }
         const bounds = footer.parentElement!.getBoundingClientRect();

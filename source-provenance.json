@@ -1,0 +1,18 @@
+{
+  "base_candidate": "0.0.0.063 / Windows SMS and iMessage attachment candidate",
+  "base_executable_sha256": "c548141a53c54d4608ce333d12e1e4078ccf4222d843e2a0ebe25371379ecdac",
+  "candidate_commit": null,
+  "changed_file_sha256": {
+    "CHANGELOG.md": "c222d4f6be091c491775fd21d4bf0ba385ef7e97ebcbf1f4b999b910fbc62c09",
+    "docs/BUILD.md": "fc9607ead389dad401d3d7659ab658d630ff076c6968a64a5e97a3009a1dbe26",
+    "docs/HANDOFF.md": "8bba66f576a9101785952423ad1803b54761ec0e184ec3d57672842ea913a353",
+    "scripts/build_prototype.py": "84b9d0fe2bdca0b25b6f8e3a882d3ad459439a27688d4f08fef37c633deb5dc9",
+    "scripts/build_desktop.py": "269491841eb90352b7f6770f44daedf4de207c90195d2a8b07c482297fd2e38d",
+    "frontend/vite.config.ts": "b118c1fbb5de1597b7d74f221f59080c713f2465f83b693b9f112953a003de9c",
+    "frontend/package.json": "e517bad6b91c5ba38673cbcfc2eabc454a6e9f25e21521635ef7cd7cea9562eb",
+    "frontend/package-lock.json": "44297c7896ff09769dbc5c22b5cb8767c69441ef0f0d875539df157e49182fe5",
+    "src-tauri/tauri.conf.json": "75707ab570742c001540a17b84cab1020cfdfb28368ec630eda2d1142d8614a1",
+    "src-tauri/Cargo.toml": "b617e22bf57b94b8d849977da0fc0856e3cf58de42b6ade593a7cf3a7b0e1ee5",
+    "src-tauri/Cargo.lock": "3875eb6942a1bc242981db102f547b95cf47d0965290a3c003bc0516776aadb5"
+  }
+}

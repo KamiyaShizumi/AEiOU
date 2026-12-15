@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-export-backup-message-attachments"
+description = "Enables the export_backup_message_attachments command without any pre-configured scope."
+commands.allow = ["export_backup_message_attachments"]
+
+[[permission]]
+identifier = "deny-export-backup-message-attachments"
+description = "Denies the export_backup_message_attachments command without any pre-configured scope."
+commands.deny = ["export_backup_message_attachments"]

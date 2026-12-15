@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-export-backup-calls"
+description = "Enables the export_backup_calls command without any pre-configured scope."
+commands.allow = ["export_backup_calls"]
+
+[[permission]]
+identifier = "deny-export-backup-calls"
+description = "Denies the export_backup_calls command without any pre-configured scope."
+commands.deny = ["export_backup_calls"]

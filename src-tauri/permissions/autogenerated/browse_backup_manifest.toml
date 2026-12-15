@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-browse-backup-manifest"
+description = "Enables the browse_backup_manifest command without any pre-configured scope."
+commands.allow = ["browse_backup_manifest"]
+
+[[permission]]
+identifier = "deny-browse-backup-manifest"
+description = "Denies the browse_backup_manifest command without any pre-configured scope."
+commands.deny = ["browse_backup_manifest"]

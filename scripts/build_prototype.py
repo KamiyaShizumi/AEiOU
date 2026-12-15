@@ -13,7 +13,12 @@ from zipapp import create_archive
 from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION_BASE = (0, 0, 0)
+# The desktop package version is the common major/minor/patch source.
+VERSION_BASE = tuple(
+    int(part) for part in json.loads((ROOT / "src-tauri" / "tauri.conf.json").read_text(encoding="utf-8"))["version"].split(".")
+)
+if len(VERSION_BASE) != 3 or any(part < 0 or part > 65535 for part in VERSION_BASE):
+    raise ValueError("The AEiOU version base must have three Windows-compatible numeric components.")
 METADATA = "aeiou/build.json"
 
 
@@ -60,12 +65,15 @@ def git(*args: str) -> str:
 def build_metadata(version: str, configuration: str, paths: list[str]) -> dict:
     now = datetime.now(timezone.utc)
     iso_week = now.isocalendar()
+    # Isolated source bundles have no checkout. Never attribute an ancestor
+    # repository's commit to the candidate or mark the bundle as a clean release.
+    checkout = (ROOT / ".git").exists()
     return {
         "version": version,
         "utc_iso_week": f"{iso_week.year}.{iso_week.week:02d}",
         "built_at_utc": now.isoformat(timespec="seconds"),
-        "git_commit": git("rev-parse", "HEAD"),
-        "source_modified": bool(git(
+        "git_commit": git("rev-parse", "HEAD") if checkout else "unavailable",
+        "source_modified": not checkout or bool(git(
             "status", "--porcelain", "--untracked-files=all", "--", *paths
         )),
         "configuration": configuration,

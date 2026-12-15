@@ -1,6 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 mod storage;
+pub(crate) mod extract;
+mod staging;
+pub(crate) mod batch;
+pub(crate) mod library;
+pub(crate) mod external;
+pub(crate) mod contacts;
+pub(crate) mod albums;
+pub(crate) mod album_export;
+pub(crate) mod encrypted;
+pub(crate) mod notes;
+pub(crate) mod messages;
+pub(crate) mod calls;
+mod content;
 
 use std::io;
 use std::path::{Path, PathBuf};
@@ -13,17 +26,18 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use ios_core::services::{afc, backup2, notificationproxy};
 use serde::{Deserialize, Serialize};
 use tokio::io::{AsyncRead, AsyncWrite, ReadBuf};
-use tokio::sync::Notify;
+use tokio::sync::{Notify, Semaphore};
 use uuid::Uuid;
 
 use crate::usb::{DeviceLink, LinkError, UsbDevice, UsbMux};
 use storage::StoredBackup;
+pub(crate) use storage::{BackupInspection, ManifestListing};
 
 #[derive(Clone, Copy, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum BackupMode { Full, Incremental }
 
-#[derive(Clone, Copy, Serialize, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum BackupError {
     BackendUnavailable, DeviceNotFound, DeviceDisconnected, DeviceLocked, TrustRequired,
@@ -41,7 +55,8 @@ impl From<LinkError> for BackupError {
             LinkError::Disconnected => Self::DeviceDisconnected,
             LinkError::TrustRequired => Self::TrustRequired,
             LinkError::Locked => Self::DeviceLocked,
-            LinkError::Unavailable | LinkError::InvalidResponse => Self::BackendUnavailable,
+            LinkError::Unavailable | LinkError::InvalidResponse
+                | LinkError::ServiceProhibited | LinkError::InvalidService => Self::BackendUnavailable,
         }
     }
 }
@@ -105,16 +120,51 @@ struct Jobs {
 pub(crate) struct BackupStore {
     root: PathBuf,
     jobs: Mutex<Jobs>,
+    inspection: Arc<Semaphore>,
+    external_selection: Mutex<Option<external::SelectedFolder>>,
 }
 
 impl BackupStore {
     pub(crate) fn new(data: &Path) -> Self {
         let root = data.join(storage::DIRECTORY);
         let completed = storage::catalog(&root);
-        Self { root, jobs: Mutex::new(Jobs { completed, ..Jobs::default() }) }
+        Self { root, jobs: Mutex::new(Jobs { completed, ..Jobs::default() }), inspection: Arc::new(Semaphore::new(1)),
+            external_selection: Mutex::new(None) }
     }
 
     pub(crate) fn root(&self) -> &Path { &self.root }
+
+    pub(crate) fn create_inspection_fixtures(data: &Path) -> io::Result<()> {
+        storage::create_inspection_fixtures(data)
+    }
+
+    pub(crate) async fn inspect_selected(&self, id: Uuid) -> Result<BackupInspection, BackupError> {
+        let entry = self.selected_entry(id)?;
+        let permit = self.inspection.clone().try_acquire_owned().map_err(|_| BackupError::TaskInProgress)?;
+        let root = self.root.clone();
+        tauri::async_runtime::spawn_blocking(move || {
+            let _permit = permit;
+            storage::inspect(&root, &entry)
+        }).await.map_err(|_| BackupError::StorageUnavailable)
+    }
+
+    pub(crate) async fn browse_selected(&self, id: Uuid) -> Result<ManifestListing, BackupError> {
+        let entry = self.selected_entry(id)?;
+        let permit = self.inspection.clone().try_acquire_owned().map_err(|_| BackupError::TaskInProgress)?;
+        let root = self.root.clone();
+        tauri::async_runtime::spawn_blocking(move || {
+            let _permit = permit;
+            storage::browse_manifest(&root, &entry).map_err(|issue| match issue {
+                BackupInspection::Encrypted => BackupError::BackupEncrypted,
+                _ => BackupError::BackupInvalid,
+            })
+        }).await.map_err(|_| BackupError::StorageUnavailable)?
+    }
+
+    fn selected_entry(&self, id: Uuid) -> Result<StoredBackup, BackupError> {
+        self.jobs.lock().unwrap().completed.iter().find(|entry| entry.id == id)
+            .cloned().ok_or(BackupError::TaskNotFound)
+    }
 
     pub(crate) fn has_base(&self, udid: &str) -> bool {
         self.jobs.lock().unwrap().completed.iter().any(|entry| entry.udid.eq_ignore_ascii_case(udid))

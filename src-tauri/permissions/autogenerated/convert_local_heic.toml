@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-convert-local-heic"
+description = "Enables the convert_local_heic command without any pre-configured scope."
+commands.allow = ["convert_local_heic"]
+
+[[permission]]
+identifier = "deny-convert-local-heic"
+description = "Denies the convert_local_heic command without any pre-configured scope."
+commands.deny = ["convert_local_heic"]

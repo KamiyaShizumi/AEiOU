@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-backup-calls-page"
+description = "Enables the backup_calls_page command without any pre-configured scope."
+commands.allow = ["backup_calls_page"]
+
+[[permission]]
+identifier = "deny-backup-calls-page"
+description = "Denies the backup_calls_page command without any pre-configured scope."
+commands.deny = ["backup_calls_page"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-read-usb-link"
+description = "Enables the read_usb_link command without any pre-configured scope."
+commands.allow = ["read_usb_link"]
+
+[[permission]]
+identifier = "deny-read-usb-link"
+description = "Denies the read_usb_link command without any pre-configured scope."
+commands.deny = ["read_usb_link"]

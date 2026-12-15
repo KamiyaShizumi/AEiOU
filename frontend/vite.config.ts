@@ -84,7 +84,7 @@ function createBuildInfo(mode: string) {
   }
   const now = new Date();
   return {
-    version: "0.0.0.000",
+    version: `${JSON.parse(fs.readFileSync(path.join(repoRoot, "src-tauri", "tauri.conf.json"), "utf8")).version}.000`,
     utcIsoWeek: getUtcIsoWeek(now),
     builtAtUtc: now.toISOString().replace(/\.\d{3}Z$/, "Z"),
     gitCommit: getGitCommit(),

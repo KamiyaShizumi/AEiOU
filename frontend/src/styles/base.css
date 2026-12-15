@@ -15,43 +15,56 @@ body,
 }
 
 body {
-  font-family: var(--font-sans);
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--ink-primary);
-  background: var(--surface-chassis);
+  font-family: var(--font-body);
+  font-size: var(--text-14);
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--paper);
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  overflow: hidden;
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+dt,
+dd,
+ul,
+ol {
+  margin: 0;
 }
 
 button,
-input,
-textarea {
+input {
   font: inherit;
   color: inherit;
 }
 
 a {
-  color: var(--accent-cobalt);
-  text-decoration: none;
+  color: var(--cobalt);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 a:hover {
-  text-decoration: underline;
+  opacity: 0.85;
 }
 
 :focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.mono {
-  font-family: var(--font-mono);
+  outline: 2px solid var(--clay);
+  outline-offset: 2px;
 }
 
 .tabular {
   font-variant-numeric: tabular-nums;
+}
+
+.display-num {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .sr-only {
@@ -66,6 +79,23 @@ a:hover {
   border: 0;
 }
 
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 200;
+  padding: 8px 14px;
+  background: var(--sheet);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-control);
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  left: 12px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -73,6 +103,5 @@ a:hover {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
   }
 }

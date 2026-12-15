@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-browse-local-directory"
+description = "Enables the browse_local_directory command without any pre-configured scope."
+commands.allow = ["browse_local_directory"]
+
+[[permission]]
+identifier = "deny-browse-local-directory"
+description = "Denies the browse_local_directory command without any pre-configured scope."
+commands.deny = ["browse_local_directory"]

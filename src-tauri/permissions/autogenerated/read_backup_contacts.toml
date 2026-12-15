@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-read-backup-contacts"
+description = "Enables the read_backup_contacts command without any pre-configured scope."
+commands.allow = ["read_backup_contacts"]
+
+[[permission]]
+identifier = "deny-read-backup-contacts"
+description = "Denies the read_backup_contacts command without any pre-configured scope."
+commands.deny = ["read_backup_contacts"]

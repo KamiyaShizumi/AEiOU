@@ -14,7 +14,7 @@ python -B -m scripts.build_desktop
 
 原生版单独构建前端资源并嵌入 Tauri。它与 Python 技术原型共用本地版本计数器，使用同一个四段版本及 UTC 编译周。构建时把相同版本的四段数值分别写入关于页和 Windows 固定版本资源。通过 WebView2 IPC 冒烟检查后，仅替换开发目录里的对应构建文件。数据和 WebView2 配置位于 EXE 同级的 `data/`。设备通信和备份能力按各自里程碑验证。
 
-开发产物位于 `.work/AEiOU-Unpack-x64/`，包含 `AEiOU.exe`、`build.json` 和 `LICENSE`。清单记录提交、版本、编译周和 EXE 的 SHA-256。Windows 10 22H2 主机预验收覆盖中文及空格路径、WebView2 加载、原生状态查询和随包数据目录。受限构建沙箱内曾停在窗口创建阶段，启动检查应在能运行 WebView2 的桌面会话执行。
+展开的开发包固定保存在 `build/AEiOU-Unpack-x64/`，包含 `AEiOU.exe`、`build.json`、`LICENSE` 和 `COPYRIGHT`，可以直接在本地运行和审计。清单记录提交、版本、编译周和 EXE 的 SHA-256。构建更新受管文件，保留同级 `data/`。旧 `.work/AEiOU-Unpack-x64/` 中已有的运行数据仍在原路径。Windows 10 22H2 主机预验收覆盖中文及空格路径、WebView2 加载、原生状态查询和随包数据目录。启动检查应在能运行 WebView2 的桌面会话执行。
 
 Tauri 开发构建采用 A01，正式安装器与卸载器仍按下文验收。浏览器模拟入口见 [开发与测试](DEVELOPMENT.md)。 [Tauri 安装与构建前置条件](https://v2.tauri.app/start/prerequisites/)
 
@@ -28,7 +28,7 @@ Tauri 开发构建采用 A01，正式安装器与卸载器仍按下文验收。�
 
 `scripts/build_prototype.py` 生成 Windows 本地技术验证用的 Python 归档 `.work/AEiOU.pyz`。归档记录四段版本、UTC ISO 编译周、实际 UTC 时间、Git 提交、构建配置及源文件改动标记。可用 `python -B .work/AEiOU.pyz --version` 核对。
 
-同一项目根目录的原型构建共用 `.work/prototype-builds.sqlite3`。版本从 `0.0.0.001` 开始，第四段满 999 后增加 PATCH 并从 001 开始。数据库串行分配构建号，允许失败留空。归档在暂存位置通过完整性与版本检查后替换旧归档。并发情况下只有更高的成功版本替换当前归档。账本记录各成功构建的元数据和 SHA-256，归档内版本为保留构建的版本下限。将当前账本随本地构建状态保留。
+同一项目根目录的原型和桌面构建共用 `.work/prototype-builds.sqlite3`。`src-tauri/tauri.conf.json` 提供前三段版本；Cargo、Tauri、前端清单及锁文件预检一致后由账本分配第四段。本里程碑从 `0.2.0.001` 开始，第四段满 999 后增加 PATCH 并从 001 开始。参见 [版本记录](../CHANGELOG.md)。数据库串行分配构建号，允许失败留空。归档在暂存位置通过完整性与版本检查后替换旧归档。并发情况下只有更高的成功版本替换当前归档。账本记录各成功构建的元数据和 SHA-256，归档内版本为保留构建的版本下限。将当前账本随本地构建状态保留。
 
 ## 正式 Install 和开发 Unpack
 
@@ -41,3 +41,5 @@ Windows 首选在同一个 Tauri 编译产物上验证安装方式与开发解�
 ## 发布素材
 
 当前原型依赖本地 Python 标准库和 Windows SetupAPI。许可证全文来自 SPDX 许可证列表数据，源码使用 `GPL-3.0-or-later` 标识。正式分发前记录每个实际组件的版本、许可、来源和分发形态，为每个发布二进制准备对应源码以及构建和安装材料。 [SPDX 原文](https://github.com/spdx/license-list-data/blob/main/text/GPL-3.0-or-later.txt)
+
+项目版权署名记录于 [COPYRIGHT](../COPYRIGHT)，并随应用关于页、Windows 版本资源和构建包提供。GPLv3 全文附录保留 GNU 的通用示例。 [GNU 许可证采用说明](https://www.gnu.org/licenses/gpl-howto.html)

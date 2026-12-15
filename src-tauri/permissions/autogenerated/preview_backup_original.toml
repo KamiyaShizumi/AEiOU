@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-preview-backup-original"
+description = "Enables the preview_backup_original command without any pre-configured scope."
+commands.allow = ["preview_backup_original"]
+
+[[permission]]
+identifier = "deny-preview-backup-original"
+description = "Denies the preview_backup_original command without any pre-configured scope."
+commands.deny = ["preview_backup_original"]

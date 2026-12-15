@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-export-local-directory-report"
+description = "Enables the export_local_directory_report command without any pre-configured scope."
+commands.allow = ["export_local_directory_report"]
+
+[[permission]]
+identifier = "deny-export-local-directory-report"
+description = "Denies the export_local_directory_report command without any pre-configured scope."
+commands.deny = ["export_local_directory_report"]

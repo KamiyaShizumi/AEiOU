@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-check-live-photos"
+description = "Enables the check_live_photos command without any pre-configured scope."
+commands.allow = ["check_live_photos"]
+
+[[permission]]
+identifier = "deny-check-live-photos"
+description = "Denies the check_live_photos command without any pre-configured scope."
+commands.deny = ["check_live_photos"]

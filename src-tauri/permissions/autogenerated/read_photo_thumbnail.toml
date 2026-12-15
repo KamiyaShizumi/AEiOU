@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-read-photo-thumbnail"
+description = "Enables the read_photo_thumbnail command without any pre-configured scope."
+commands.allow = ["read_photo_thumbnail"]
+
+[[permission]]
+identifier = "deny-read-photo-thumbnail"
+description = "Denies the read_photo_thumbnail command without any pre-configured scope."
+commands.deny = ["read_photo_thumbnail"]

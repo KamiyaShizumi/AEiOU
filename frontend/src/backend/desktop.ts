@@ -2,7 +2,7 @@
 
 import { invoke } from "@tauri-apps/api/core";
 import {
-  contractVersion, type AeiouBackend, type BackendErrorCode, type BackendSnapshot, type BackupTask,
+  contractVersion, type AeiouBackend, type BackendErrorCode, type BackendSnapshot, type BackupTask, type DeviceDetails,
 } from "../../../shared/frontend/contract.ts";
 
 const appleServiceStates = ["running", "stopped", "missing", "transitioning", "unavailable"] as const;
@@ -14,6 +14,11 @@ export interface DesktopInfo {
   readonly appleService: AppleServiceState;
   readonly webviewVersion: string | null;
   readonly smokeTest: boolean;
+  readonly photoPreview?: boolean;
+  readonly mediaAudit?: boolean;
+  readonly workflowAudit?: boolean;
+  readonly appsAudit?: boolean;
+  readonly filesAudit?: boolean;
 }
 
 export type DesktopConnection = "checking" | "ready" | "service_unavailable" | "unavailable";
@@ -64,7 +69,7 @@ export function createDesktopBackend() {
       return result;
     }).catch(error => {
       update({ ...snapshot, devices: snapshot.devices.map(device => ({
-        ...device, connection: "disconnected", backupModes: [],
+        ...device, connection: "disconnected", serialNumber: null, backupModes: [],
         measurements: device.measurements.map(item =>
           item.status === "available" ? { ...item, status: "stale" } : item),
       })) });
@@ -93,6 +98,16 @@ export function createDesktopBackend() {
     },
     startBackup: request => backup("begin_backup", request),
     cancelBackup: taskId => backup("cancel_backup", { taskId }),
+    readDeviceDetails: async deviceId => {
+      try {
+        const details = await invoke<DeviceDetails>("read_device_details", { deviceId });
+        return { ok: true, value: details } as const;
+      } catch (error) {
+        const code = typeof error === "string" && errors.has(error)
+          ? error as BackendErrorCode : "backend_unavailable";
+        return { ok: false, error: code } as const;
+      }
+    },
   };
   return { backend, refresh };
 }
@@ -117,4 +132,12 @@ export function finishDesktopSmoke(): Promise<void> {
 
 export function openDeveloperProfile(): Promise<void> {
   return invoke("open_developer_profile");
+}
+
+export function readDeviceDetails(deviceId: string): Promise<DeviceDetails> {
+  return invoke("read_device_details", { deviceId });
+}
+
+export function openAppleCoverage(): Promise<void> {
+  return invoke("open_apple_coverage");
 }

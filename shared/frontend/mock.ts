@@ -6,6 +6,7 @@ import type {
   BackendResult,
   BackendSnapshot,
   BackupTask,
+  DeviceDetails,
   DeviceSnapshot,
 } from "./contract.ts";
 
@@ -26,6 +27,44 @@ const trustedTablet: DeviceSnapshot = {
     { kind: "usb_link_speed_mbps", status: "available", value: 480 },
   ],
   backupModes: ["full", "incremental"],
+};
+
+const simulatedTabletDetails: DeviceDetails = {
+  properties: [
+    { key: "device_name", value: "Simulated iPad", source: "Simulated" },
+    { key: "product_type", value: "iPad14,3", source: "Simulated" },
+    { key: "model_number", value: "MNXR3CH/A", source: "Simulated" },
+    { key: "system_version", value: "18.0", source: "Simulated" },
+    { key: "system_build", value: "22A3354", source: "Simulated" },
+    { key: "hardware_platform", value: "T8122", source: "Simulated" },
+    { key: "architecture", value: "arm64e", source: "Simulated" },
+    { key: "serial_number", value: "SIMTAB000001", source: "Simulated" },
+    { key: "battery_cycles", value: "212", source: "Simulated" },
+    { key: "battery_design", value: "7538 mAh", source: "Simulated" },
+    { key: "battery_full_charge", value: "6900 mAh", source: "Simulated" },
+  ],
+  components: [
+    { key: "battery_serial", value: "SIMBAT000001", source: "Simulated" },
+    { key: "board_serial", value: "SIMMLB000001", source: "Simulated" },
+  ],
+  battery: {
+    status: "reported",
+    source: "Simulated",
+    sampledAtUnixMs: 1_700_000_000_000,
+    cycleCount: 212,
+    voltageMv: null,
+    designCapacityMah: 7538,
+    fullChargeCapacityMah: 6900,
+    capacityRatioPercent: 92,
+  },
+  storage: {
+    totalDiskBytes: 128_000_000_000,
+    systemCapacityBytes: 18_000_000_000,
+    systemAvailableBytes: 2_400_000_000,
+    dataCapacityBytes: 110_000_000_000,
+    dataAvailableBytes: 68_500_000_000,
+    source: "Simulated",
+  },
 };
 
 const untrustedPhone: DeviceSnapshot = {
@@ -181,6 +220,15 @@ export function createMockBackend({ scenario = "ready", stepIntervalMs = 450 }: 
       const task: BackupTask = { ...current, state: "cancelled", canCancel: false, bytesPerSecond: null };
       publish(snapshot.devices, snapshot.backups.map(item => item.id === taskId ? task : item));
       return { ok: true, value: task };
+    },
+    async readDeviceDetails(deviceId): Promise<BackendResult<DeviceDetails>> {
+      if (disposed) return { ok: false, error: "backend_unavailable" };
+      const device = snapshot.devices.find(item => item.id === deviceId);
+      if (!device) return { ok: false, error: "device_not_found" };
+      if (device.connection === "disconnected") return { ok: false, error: "device_disconnected" };
+      if (device.trust !== "trusted") return { ok: false, error: "trust_required" };
+      if (device.id === trustedTablet.id) return { ok: true, value: simulatedTabletDetails };
+      return { ok: true, value: { properties: [], components: [], storage: null } };
     },
   };
 

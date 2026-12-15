@@ -15,7 +15,7 @@ function setup(t, scenario = "ready") {
 
 test("empty, trust, multiple-device and disconnected scenarios expose distinct states", t => {
   const empty = setup(t, "empty").backend.getSnapshot();
-  assert.equal(empty.contractVersion, "0.3.0");
+  assert.equal(empty.contractVersion, "0.5.0");
   assert.equal(empty.source, "simulated");
   assert.deepEqual(empty.devices, []);
   const untrusted = setup(t, "trust_required").backend.getSnapshot().devices[0];
@@ -122,4 +122,16 @@ test("automatic playback finishes without manual stepping", { timeout: 5000 }, a
   await finished;
   dispose();
   assert.equal((await backend.startBackup({ deviceId: tablet, mode: "full" })).error, "backend_unavailable");
+});
+
+test("readDeviceDetails returns simulated details and enforces trust and connection", async t => {
+  const { backend, setDeviceConnected } = setup(t);
+  const trusted = await backend.readDeviceDetails(tablet);
+  assert.equal(trusted.ok, true);
+  assert.equal(trusted.value.storage?.totalDiskBytes, 128_000_000_000);
+  assert.equal(trusted.value.storage?.source, "Simulated");
+  assert.equal((await backend.readDeviceDetails(phone)).error, "trust_required");
+  assert.equal((await backend.readDeviceDetails("missing")).error, "device_not_found");
+  setDeviceConnected(tablet, false);
+  assert.equal((await backend.readDeviceDetails(tablet)).error, "device_disconnected");
 });

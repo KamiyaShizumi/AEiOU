@@ -34,6 +34,8 @@ pub(crate) enum LinkError {
     Disconnected,
     TrustRequired,
     Locked,
+    ServiceProhibited,
+    InvalidService,
     InvalidResponse,
 }
 
@@ -252,20 +254,49 @@ async fn lockdown_request(
 ) -> Result<Dictionary, LinkError> {
     request.insert("Label".into(), "AEiOU".into());
     request.insert("Request".into(), operation.into());
-    let body = encode(&request)?;
-    stream.write_u32(body.len() as u32).await?;
-    stream.write_all(&body).await?;
-    stream.flush().await?;
-    let size = stream.read_u32().await?;
-    let reply = decode(stream, size as usize).await?;
+    let reply = exchange_plist(stream, &request).await?;
+    validate_lockdown_reply(operation, reply)
+}
+
+pub(crate) fn validate_lockdown_reply(operation: &str, reply: Dictionary) -> Result<Dictionary, LinkError> {
     match reply.get("Error").and_then(Value::as_string) {
         None => Ok(reply),
         Some("InvalidHostID" | "UserDeniedPairing" | "NotPaired" | "PairingDialogResponsePending") => {
             Err(LinkError::TrustRequired)
         }
         Some("PasswordProtected" | "DeviceLocked") => Err(LinkError::Locked),
+        Some("ServiceProhibited") if operation == "StartService" => Err(LinkError::ServiceProhibited),
+        Some("InvalidService") if operation == "StartService" => Err(LinkError::InvalidService),
         Some(_) => Err(LinkError::Unavailable),
     }
+}
+
+pub(crate) async fn exchange_plist(
+    stream: &mut (impl AsyncRead + AsyncWrite + Unpin),
+    request: &Dictionary,
+) -> Result<Dictionary, LinkError> {
+    send_plist(stream, request).await?;
+    receive_plist(stream, &mut (MAX_FRAME + 4)).await
+}
+
+pub(crate) async fn send_plist(
+    stream: &mut (impl AsyncWrite + Unpin), request: &Dictionary,
+) -> Result<(), LinkError> {
+    let body = encode(request)?;
+    stream.write_u32(body.len() as u32).await?;
+    stream.write_all(&body).await?;
+    stream.flush().await?;
+    Ok(())
+}
+
+pub(crate) async fn receive_plist(
+    stream: &mut (impl AsyncRead + Unpin), remaining: &mut usize,
+) -> Result<Dictionary, LinkError> {
+    if *remaining < 4 { return Err(LinkError::InvalidResponse); }
+    let size = stream.read_u32().await? as usize;
+    *remaining -= 4;
+    *remaining = remaining.checked_sub(size).ok_or(LinkError::InvalidResponse)?;
+    decode(stream, size).await
 }
 
 pub(crate) struct Lockdown {
@@ -277,6 +308,18 @@ pub(crate) struct Lockdown {
 }
 
 impl Lockdown {
+    pub(crate) async fn properties(&mut self, domain: Option<&str>) -> Result<Dictionary, LinkError> {
+        let mut request = Dictionary::new();
+        if let Some(domain) = domain {
+            request.insert("Domain".into(), domain.into());
+        }
+        let mut response = lockdown_request(&mut self.stream, "GetValue", request).await?;
+        match response.remove("Value") {
+            Some(Value::Dictionary(values)) => Ok(values),
+            _ => Err(LinkError::InvalidResponse),
+        }
+    }
+
     async fn value(&mut self, key: &str, domain: Option<&str>) -> Result<Option<Value>, LinkError> {
         let mut request = fields([("Key", key.into())]);
         if let Some(domain) = domain {
