@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from contextlib import closing
+from ctypes import create_unicode_buffer, WinDLL
 from hashlib import sha256
 import json
 import os
@@ -52,6 +53,18 @@ def windows_executable_version(executable: Path) -> tuple[int, int, int, int]:
     return version_ms >> 16, version_ms & 0xFFFF, version_ls >> 16, version_ls & 0xFFFF
 
 
+def windows_path_spellings(path: Path) -> tuple[str, ...]:
+    values = [os.fspath(path), os.fspath(path.resolve())]
+    short_path = WinDLL("kernel32", winmode=0x800).GetShortPathNameW
+    for value in tuple(values):
+        needed = short_path(value, None, 0)
+        if needed:
+            buffer = create_unicode_buffer(needed)
+            if short_path(value, buffer, needed):
+                values.append(buffer.value)
+    return tuple(dict.fromkeys(values))
+
+
 def apply_release_path_overrides(env: dict[str, str]) -> None:
     # rustc uses the last matching prefix. Specific prefixes must follow home.
     temp = Path(env.get("TEMP", os.fspath(WORK)))
@@ -67,7 +80,7 @@ def apply_release_path_overrides(env: dict[str, str]) -> None:
     c_flags = []
     for path, replacement in pairs:
         # Windows tools may report either 8.3 aliases or the resolved spelling.
-        for spelling in dict.fromkeys((os.fspath(path), os.fspath(path.resolve()))):
+        for spelling in windows_path_spellings(path):
             for variant in dict.fromkeys((spelling, spelling.replace(chr(92), "/"))):
                 rust_flags.append(f"--remap-path-prefix={variant}={replacement}")
             c_flags.append("/d1trimfile:" + spelling.rstrip(chr(92)) + chr(92))
@@ -82,7 +95,7 @@ def verify_release_executable_paths(executable: Path, env: dict[str, str]) -> No
         if not env.get(key):
             continue
         path = Path(env[key])
-        for value in dict.fromkeys((os.fspath(path), os.fspath(path.resolve()))):
+        for value in windows_path_spellings(path):
             for spelling in (value, value.replace(chr(92), "/")):
                 for encoding in ("utf-8", "utf-16le"):
                     if spelling.lower().encode(encoding) in raw:
