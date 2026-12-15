@@ -9,7 +9,7 @@ import shutil
 import subprocess
 import tempfile
 
-from scripts.build_desktop import NATIVE, TARGET, UNPACK, WORK, build_environment, windows_executable_version
+from scripts.build_desktop import NATIVE, TARGET, UNPACK, WORK, build_environment, cargo_config_args, windows_executable_version
 from scripts.build_prototype import ROOT, git, version_parts
 
 
@@ -25,7 +25,7 @@ def license_files(package: Path) -> list[Path]:
 def third_party_archive(package: ZipFile) -> None:
     cargo, environment = build_environment()
     metadata = json.loads(subprocess.check_output(
-        [cargo, "metadata", "--locked", "--format-version", "1", "--filter-platform", TARGET],
+        [cargo, *cargo_config_args(environment), "metadata", "--locked", "--format-version", "1", "--filter-platform", TARGET],
         cwd=NATIVE, env=environment,
     ))
     lines = [

@@ -4,6 +4,7 @@ from contextlib import closing
 from hashlib import sha256
 import json
 import os
+import shlex
 from pathlib import Path
 import shutil
 import sqlite3
@@ -51,6 +52,53 @@ def windows_executable_version(executable: Path) -> tuple[int, int, int, int]:
     return version_ms >> 16, version_ms & 0xFFFF, version_ls >> 16, version_ls & 0xFFFF
 
 
+def apply_release_path_overrides(env: dict[str, str]) -> None:
+    # rustc uses the last matching prefix. Specific prefixes must follow home.
+    temp = Path(env.get("TEMP", os.fspath(WORK)))
+    pairs = [
+        (Path(env.get("USERPROFILE", os.fspath(ROOT))), "/build/home"),
+        (temp, "/build/temp"),
+        (Path(env["CARGO_HOME"]), "/build/cargo"),
+        (ROOT, "/build/aeiou"),
+    ]
+    rust_flags = env.pop("CARGO_ENCODED_RUSTFLAGS", "").split(chr(31))
+    plain_flags = env.pop("RUSTFLAGS", "")
+    rust_flags = [flag for flag in rust_flags if flag] or shlex.split(plain_flags)
+    c_flags = []
+    for path, replacement in pairs:
+        # Windows tools may report either 8.3 aliases or the resolved spelling.
+        for spelling in dict.fromkeys((os.fspath(path), os.fspath(path.resolve()))):
+            for variant in dict.fromkeys((spelling, spelling.replace(chr(92), "/"))):
+                rust_flags.append(f"--remap-path-prefix={variant}={replacement}")
+            c_flags.append("/d1trimfile:" + spelling.rstrip(chr(92)) + chr(92))
+    env["CARGO_ENCODED_RUSTFLAGS"] = chr(31).join(rust_flags)
+    # MSVC's __FILE__ needs a C-side mapping; rustc flags cannot alter C literals.
+    env["CL"] = " ".join(filter(None, (env.get("CL"), subprocess.list2cmdline(list(reversed(c_flags))))))
+
+
+def verify_release_executable_paths(executable: Path, env: dict[str, str]) -> None:
+    raw = executable.read_bytes().lower()
+    for key in ("USERPROFILE", "CARGO_HOME", "TEMP"):
+        if not env.get(key):
+            continue
+        path = Path(env[key])
+        for value in dict.fromkeys((os.fspath(path), os.fspath(path.resolve()))):
+            for spelling in (value, value.replace(chr(92), "/")):
+                for encoding in ("utf-8", "utf-16le"):
+                    if spelling.lower().encode(encoding) in raw:
+                        raise ValueError(f"Release executable embeds the private {key} path.")
+
+
+def cargo_config_args(env: dict[str, str]) -> list[str]:
+    config = env.get("AEIOU_CARGO_CONFIG")
+    if not config:
+        return []
+    config_path = Path(config)
+    if not config_path.is_absolute() or not config_path.is_file():
+        raise ValueError("AEIOU_CARGO_CONFIG must be an absolute path to an existing Cargo config.")
+    return ["--config", os.fspath(config_path)]
+
+
 def build_environment() -> tuple[Path, dict[str, str]]:
     env = os.environ.copy()
     local_cargo = WORK / "toolchains" / "cargo"
@@ -71,6 +119,8 @@ def build_environment() -> tuple[Path, dict[str, str]]:
     env.setdefault("AWS_LC_SYS_NO_JITTER_ENTROPY", "1")
     env["CARGO_TARGET_DIR"] = os.fspath(WORK / "desktop-cargo-target")
     env["npm_config_update_notifier"] = "false"
+    if env.get("AEIOU_RELEASE_REMAP") == "1":
+        apply_release_path_overrides(env)
     return cargo, env
 
 
@@ -83,7 +133,7 @@ def build_and_verify(cargo: Path, env: dict[str, str], metadata: dict, scratch: 
         raise SystemExit("npm is required for the desktop frontend build.")
     subprocess.run([npm, "run", "build:desktop"], cwd=ROOT / "frontend", env=env, check=True)
     subprocess.run(
-        [cargo, "build", "--release", "--locked", "--target", TARGET],
+        [cargo, *cargo_config_args(env), "build", "--release", "--locked", "--target", TARGET],
         cwd=NATIVE, env=env, check=True,
     )
 
@@ -91,6 +141,8 @@ def build_and_verify(cargo: Path, env: dict[str, str], metadata: dict, scratch: 
     shutil.copyfile(Path(env["CARGO_TARGET_DIR"]) / TARGET / "release" / "aeiou.exe", executable)
     if windows_executable_version(executable) != version_parts(metadata["version"]):
         raise ValueError("The version resource does not match the frontend build number.")
+    if env.get("AEIOU_RELEASE_REMAP") == "1":
+        verify_release_executable_paths(executable, env)
     webview = scratch / "data" / "webview"
     smoke_log = webview.parent / "desktop-smoke.log"
     try:

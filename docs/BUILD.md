@@ -45,3 +45,16 @@ Windows 首选在同一个 Tauri 编译产物上验证安装方式与开发解�
 当前原型依赖本地 Python 标准库和 Windows SetupAPI。许可证全文来自 SPDX 许可证列表数据，源码使用 `GPL-3.0-or-later` 标识。正式分发前记录每个实际组件的版本、许可、来源和分发形态，为每个发布二进制准备对应源码以及构建和安装材料。 [SPDX 原文](https://github.com/spdx/license-list-data/blob/main/text/GPL-3.0-or-later.txt)
 
 项目版权署名记录于 [COPYRIGHT](../COPYRIGHT)，并随应用关于页、Windows 版本资源和构建包提供。GPLv3 全文附录保留 GNU 的通用示例。 [GNU 许可证采用说明](https://www.gnu.org/licenses/gpl-howto.html)
+
+
+### Windows 本机缓存与公开安装包
+
+默认走 crates.io，无需安装本机代理。只有使用预置缓存或本机镜像时才将环境变量
+`AEIOU_CARGO_CONFIG` 指向仓库外现有 Cargo 配置文件的绝对路径。Cargo 仍按锁文件
+约束依赖，不能用本机镜像配置替换公开仓库默认配置。使用完整的离线缓存时可另设
+`CARGO_NET_OFFLINE=true`。
+
+Windows 公开构建前设 `AEIOU_RELEASE_REMAP=1`，由构建脚本为 Rust 与 MSVC C
+分别遮蔽本地路径（C 的 `__FILE__` 来自 MSVC，单独设置 Rust 选项不会去除）。
+该模式使用经验证的 MSVC 14.44；编译器不支持相应选项或最终 PE 仍发现个人路径时，
+不得发布。安装包须在隔离目录实际安装、启动并卸载，核对提取载荷和对应源码哈希。
